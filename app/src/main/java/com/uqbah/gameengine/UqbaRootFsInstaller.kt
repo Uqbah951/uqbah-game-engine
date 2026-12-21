@@ -81,8 +81,8 @@ internal object UqbaRootFsInstaller {
             File(staging, "tmp").mkdirs()
             File(staging, "home/xuser").mkdirs()
             FileUtils.chmod(stagedBox64, 0x1F9)
-            FileUtils.chmod(stagedWine, 0771)
-            FileUtils.chmod(File(staging, "tmp"), 0771)
+            FileUtils.chmod(stagedWine, 0x1F9)
+            FileUtils.chmod(File(staging, "tmp"), 0x1F9)
 
             if (root.exists()) {
                 require(root.renameTo(backup)) { "Could not move the previous rootfs aside safely." }
