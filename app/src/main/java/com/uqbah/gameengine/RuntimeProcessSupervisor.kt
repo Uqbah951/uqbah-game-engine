@@ -28,9 +28,9 @@ internal object RuntimeProcessSupervisor {
     class Session internal constructor(private val process: Process) : AutoCloseable {
         private val finished = AtomicBoolean(false)
         private val stdoutLog = BoundedLog(RuntimeProcessSupervisor.MAX_LOG_CHARS)
-        private val stderrLog = BoundedLog(MAX_LOG_CHARS)
-        private val stdoutThread = RuntimeProcessSupervisor.drain(process.inputStream, stdoutLog, "uqba-runtime-stdout")
-        private val stderrThread = RuntimeProcessSupervisor.drain(process.errorStream, stderrLog, "uqba-runtime-stderr")
+        private val stderrLog = BoundedLog(RuntimeProcessSupervisor.MAX_LOG_CHARS)
+        private val stdoutThread = drain(process.inputStream, stdoutLog, "uqba-runtime-stdout")
+        private val stderrThread = drain(process.errorStream, stderrLog, "uqba-runtime-stderr")
 
         fun isAlive(): Boolean = process.isAlive
 
@@ -91,6 +91,7 @@ internal object RuntimeProcessSupervisor {
         arguments: List<String> = emptyList(),
         environment: Map<String, String> = emptyMap()
     ): Session {
+        require(arguments.none { it.indexOf(0.toChar()) >= 0 }) { "Runtime arguments cannot contain NUL characters." }
         val root = runtime.directory.canonicalFile
         val entrypoint = File(root, runtime.entrypoint).canonicalFile
         val rootPrefix = root.path.trimEnd(File.separatorChar) + File.separator
