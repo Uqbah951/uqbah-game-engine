@@ -45,7 +45,7 @@ internal object DeviceDiagnostics {
         return buildString {
             appendLine("UQBA GAME ENGINE — DEVICE REPORT")
             appendLine("Generated: ${timestamp()}")
-            appendLine("App version: 0.8.0")
+            appendLine("App version: 0.11.0")
             appendLine("Manufacturer: ${Build.MANUFACTURER}")
             appendLine("Model: ${Build.MODEL}")
             appendLine("Device: ${Build.DEVICE}")
