@@ -71,11 +71,12 @@ internal object WineBox64Launcher {
     /** Run once for a new prefix; Wine creates/configures the prefix using its own wineboot. */
     fun preparePrefix(context: Context, runtime: RuntimePackageManager.InstalledRuntime): BootstrapResult {
         val layout = inspect(context, runtime)
-        val process = command(layout, layout.wineboot.absolutePath, listOf("-u")).start()
-        val stdout = process.inputStream.bufferedReader().use { it.readText() }
-        val stderr = process.errorStream.bufferedReader().use { it.readText() }
+        val process = command(layout, layout.wineboot.absolutePath, listOf("-u"))
+            .redirectErrorStream(true)
+            .start()
+        val output = process.inputStream.bufferedReader().use { it.readText() }
         val exit = process.waitFor()
-        return BootstrapResult(exit, stdout, stderr)
+        return BootstrapResult(exit, output, "")
     }
 
     /** Starts the selected Windows executable. Run from a background dispatcher. */
