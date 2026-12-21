@@ -88,6 +88,8 @@ private fun UqbaGameEngineApp() {
     var searchQuery by remember { mutableStateOf("") }
     var showUtilities by remember { mutableStateOf(false) }
     var profileGame by remember { mutableStateOf<DetectedGame?>(null) }
+    var runtimeStatus by remember { mutableStateOf(RuntimePackageManager.installed(context)?.let { "Installed bundle: ${it.id} ${it.version}. Execution backend is not connected." } ?: "No compatible runtime bundle installed.") }
+    var runtimeBusy by remember { mutableStateOf(false) }
     val visibleGames = games.filter { game ->
         (showUtilities || !game.executableName.lowercase().let { it in setOf("7z.exe", "wget.exe", "unins000.exe", "setup.exe", "crashreport.exe", "playgtav.exe") }) &&
             (game.title.contains(searchQuery, true) || game.executableName.contains(searchQuery, true))
@@ -129,6 +131,18 @@ private fun UqbaGameEngineApp() {
             selectedFolderName = DocumentFile.fromTreeUri(context, uri)?.name ?: "Selected folder"
             games = emptyList()
             scanFolder(uri)
+        }
+    }
+
+    val runtimePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            runtimeBusy = true
+            runtimeStatus = "Validating runtime package and SHA-256 checksums…"
+            scope.launch {
+                val result = withContext(Dispatchers.IO) { RuntimePackageManager.importBundle(context, uri) }
+                runtimeStatus = result.message
+                runtimeBusy = false
+            }
         }
     }
 
@@ -297,9 +311,13 @@ private fun UqbaGameEngineApp() {
                         Text("LIBRARY", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                         Text("Detected executables: ${games.size}")
                         Text("Selected folder: $selectedFolderName")
-                        Text("RUNTIME STATUS", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                        Text("Not installed in UQBA. Wine, Box64 and a compatible graphics stack are not bundled yet.")
-                        Text("UQBA can scan and manage game files, but cannot execute Windows programs until a compatible runtime is integrated and tested.")
+                        Text("RUNTIME MANAGER", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                        Text(runtimeStatus, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Button(onClick = { runtimePicker.launch(arrayOf("application/zip", "application/x-zip-compressed", "application/octet-stream")) }, enabled = !runtimeBusy, modifier = Modifier.fillMaxWidth()) {
+                            Text(if (runtimeBusy) "Validating package…" else "Import Android ARM64 runtime ZIP")
+                        }
+                        Text("Only UQBA runtime bundles with a root uqba-runtime.json manifest, declared SHA-256 checksums, ARM64 ABI and licence/source metadata are accepted. No official compatible Wine + Box64 bundle is currently shipped.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("A validated package is not proof of execution: Windows launching remains disabled until UQBA's Android process, Wine prefix, display, audio and input backend is integrated and tested.")
                     }
                 }
             }
