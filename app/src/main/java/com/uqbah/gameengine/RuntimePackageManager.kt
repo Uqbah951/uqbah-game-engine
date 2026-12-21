@@ -28,7 +28,10 @@ internal object RuntimePackageManager {
     private const val MAX_EXPANDED_BYTES = 4L * 1024 * 1024 * 1024
 
     fun installed(context: Context): InstalledRuntime? {
-        val root = File(context.filesDir, "runtimes/active")
+        val runtimeRoot = File(context.filesDir, "runtimes")
+        val activeId = File(runtimeRoot, "active.txt").takeIf { it.isFile }?.readText()?.trim() ?: return null
+        if (!activeId.matches(Regex("[A-Za-z0-9._-]{1,64}"))) return null
+        val root = File(runtimeRoot, activeId)
         val manifest = File(root, MANIFEST)
         if (!manifest.isFile) return null
         return runCatching {
@@ -119,13 +122,12 @@ internal object RuntimePackageManager {
             val destination = File(runtimeRoot, id)
             if (destination.exists()) destination.deleteRecursively()
             if (!staging.renameTo(destination)) throw IllegalStateException("Could not activate validated runtime package.")
-            val activeTemp = File(runtimeRoot, "active-new")
-            activeTemp.deleteRecursively()
-            if (!copyDirectory(destination, activeTemp)) throw IllegalStateException("Could not prepare active runtime pointer.")
-            val active = File(runtimeRoot, "active")
-            active.deleteRecursively()
-            if (!activeTemp.renameTo(active)) throw IllegalStateException("Could not activate runtime package.")
-            Result(true, "Runtime bundle validated: $id $version ($verified files). This package is installed, but execution remains unavailable until UQBA's Wine/Box64 process backend is integrated.", InstalledRuntime(id, version, component, entrypoint, active))
+            val pointerTemp = File(runtimeRoot, "active.txt.tmp")
+            pointerTemp.writeText(id)
+            val pointer = File(runtimeRoot, "active.txt")
+            if (pointer.exists() && !pointer.delete()) throw IllegalStateException("Could not replace active runtime pointer.")
+            if (!pointerTemp.renameTo(pointer)) throw IllegalStateException("Could not activate runtime package.")
+            Result(true, "Runtime bundle validated: $id $version ($verified files). This package is installed, but execution remains unavailable until UQBA's Wine/Box64 process backend is integrated.", InstalledRuntime(id, version, component, entrypoint, destination))
         } catch (error: Exception) {
             fail(staging, error.message ?: error.javaClass.simpleName)
         }
@@ -142,19 +144,6 @@ internal object RuntimePackageManager {
             }
         }
         return digest.digest().joinToString("") { "%02x".format(it) }
-    }
-
-    private fun copyDirectory(source: File, target: File): Boolean {
-        if (!target.mkdirs() && !target.isDirectory) return false
-        source.listFiles()?.forEach { child ->
-            val destination = File(target, child.name)
-            if (child.isDirectory) {
-                if (!copyDirectory(child, destination)) return false
-            } else {
-                child.copyTo(destination, overwrite = true)
-            }
-        }
-        return true
     }
 
     private fun fail(staging: File, message: String): Result {
