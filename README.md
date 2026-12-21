@@ -43,3 +43,5 @@ UQBA's original Android code is maintained in this repository. Any future Wine, 
 ## Diagnostics limitations
 
 The OpenGL ES probe creates a temporary EGL context and reports the driver strings returned by Android. Vulkan reporting only checks the Android package feature flag; it does not establish Vulkan API version, driver conformance, or DXVK/VKD3D support. Crash reports are stored in the app's private files directory and are included only when the user chooses to share diagnostics.
+
+<!-- CI validation refresh -->
