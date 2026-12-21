@@ -1,54 +1,50 @@
 # UQBA Runtime Integration Engineering Record
 
-Status: research and integration plan. This document does not claim that a Windows runtime is included or that Windows applications launch.
+Status: runtime research and integration plan. This document does not claim that a Windows runtime is included or that Windows applications launch.
 
 ## Target architecture
 
 UQBA must remain an original Android application. The Android UI and game-library code are UQBA-owned. Compatibility components are separate, versioned runtime packages with their own upstream notices and source obligations.
 
-A viable ARM64 Android stack requires all of the following:
-
-1. An Android-compatible Wine build (not an ordinary Linux/glibc Wine distribution).
+A viable ARM64 Android stack requires:
+1. An Android-compatible Wine build, not ordinary Linux/glibc Wine.
 2. Box64 built for Android ARM64 to translate x86_64 user-mode instructions.
 3. A compatible Windows API/runtime filesystem and loader configuration.
-4. A graphics path that is actually loadable by the Android app process and works with the device kernel driver.
+4. A graphics path loadable by the Android app process and compatible with the device kernel driver.
 5. Audio, input, window/presentation, filesystem and process lifecycle integration.
 6. Per-component licence manifests, checksums, provenance and update/rollback support.
 
 ### Critical Box64/Wine constraint
 
-Box64's Android build is not a general x86_64 Linux/glibc emulator. Its Android configuration expects a Wine build targeting the Android environment. A stock Linux Wine distribution will not become compatible merely by placing it beside Android Box64. See the upstream Box64 discussion: https://github.com/ptitSeb/box64/issues/2018.
+Box64's Android build is not a general x86_64 Linux/glibc emulator. Its Android configuration expects a Wine build targeting the Android environment. A stock Linux Wine distribution will not become compatible merely by placing it beside Android Box64. See https://github.com/ptitSeb/box64/issues/2018.
 
-UQBA must therefore not download an arbitrary Linux Wine tarball and label it an Android runtime. The selected Wine build must be sourced from a compatible Android build pipeline or built for Android with reproducible toolchains.
+Do not download an arbitrary Linux Wine tarball and label it an Android runtime. The selected Wine build must be sourced from a compatible Android build pipeline or built for Android with reproducible toolchains.
 
 ## Mali-G57 graphics path
 
 Do not select Qualcomm Turnip as the default: it targets Adreno GPUs.
 
-A promising candidate is JimVulkan's MIT-licensed PanVK port for stock Android: https://github.com/JimVulkan/mali-panvk. Its upstream documentation lists Mali-G57 among supported Valhall GPUs and specifically lists devices using Mali-G57 with MediaTek Helio G99 among its test devices. It describes a no-root approach using the existing Arm kbase kernel interface.
+A promising candidate is JimVulkan's MIT-licensed PanVK port for stock Android: https://github.com/JimVulkan/mali-panvk. Its upstream documentation lists Mali-G57 among supported Valhall GPUs and devices using Mali-G57 with MediaTek Helio G99 among its test devices. This remains a candidate, not proof that UQBA can load it inside its own process.
 
-The project documents an Android NDK r29+ build, API 31 AArch64 target, Meson, Ninja, Python packages, glslang, and LLVM/Clang 21 host tools. The build emits a package containing `libvulkan_panfrost.so`, metadata and notices. This is a driver candidate, not proof that UQBA can load it inside its own process.
+### Vulkan diagnostic status
+
+v0.7.0 adds a native ARM64 probe that calls Android's Vulkan loader from the UQBA process. It attempts vkCreateInstance, enumerates physical devices, reports device/API/driver details, checks device extension availability including VK_KHR_swapchain, and checks graphics/compute queue families.
+
+This is stronger than checking FEATURE_VULKAN_HARDWARE_LEVEL, but it is not a renderer test. It does not create a logical device, Android surface or swapchain, import memory, compile shaders, or test device-loss recovery. It also does not load PanVK. The user must install the new APK on the target Tecno phone and share the updated report before we can state whether system Vulkan initializes on that device.
 
 ### Required PanVK validation before integration
 
-- Build the driver from a pinned upstream commit in CI; retain the complete NOTICE and licence payload.
-- Inspect the generated package and verify ABI, ELF dependencies and Android API requirements.
+- Pin and review an upstream commit; retain the complete NOTICE and licence payload.
+- Inspect generated package ABI, ELF dependencies and Android API requirements.
 - Determine a supported, non-root mechanism for loading the driver from UQBA's own process. Do not assume a launcher-specific driver ZIP loader can be reused by an ordinary Android app.
-- Add a Vulkan diagnostic that enumerates physical devices and required extensions through the actual app process.
 - Test surface presentation, swapchain, memory import/export, shader compilation, device loss and app restart on the Tecno POVA 6 Neo.
-- Only then enable DXVK experiments. PanVK upstream reports support for extensions relevant to DXVK, but that does not prove Wine/DXVK integration or game compatibility in UQBA.
+- Only then enable DXVK experiments.
 
-Upstream reference: https://github.com/JimVulkan/mali-panvk#readme. Upstream documentation and notices must be rechecked at the exact commit selected for distribution.
+Upstream reference: https://github.com/JimVulkan/mali-panvk. Recheck upstream documentation and notices at the exact commit selected for distribution.
 
 ## Runtime package and security design
 
-Runtime packages must be fetched only from pinned, allow-listed release sources over HTTPS. Each package manifest should record:
-
-- component name, upstream URL, immutable version/tag and commit;
-- target ABI and minimum Android API;
-- SHA-256 digest and package size;
-- licence identifier, bundled notices and source-offer URL where applicable;
-- installation path, required environment variables and known incompatibilities.
+Runtime packages must be fetched only from pinned, allow-listed HTTPS release sources. Each manifest should record component name, upstream URL, immutable version/tag and commit, target ABI and minimum Android API, SHA-256 digest and package size, licence identifier and notices, source-offer URL where applicable, installation path, required environment variables and known incompatibilities.
 
 Install into an app-private versioned directory using a temporary staging directory. Verify the digest before extraction, reject path traversal and symlinks escaping the destination, validate expected files, then atomically activate the package. Keep the previous known-good runtime for rollback. Never request root access.
 
@@ -83,4 +79,4 @@ Do not bundle Wine, Box64, Mesa, DXVK or VKD3D binaries until their provenance, 
 
 ## Current verified project state
 
-The UQBA Android app currently provides the library scanner, search, saved per-game preferences, device diagnostics and crash-report export. The app does not yet bundle or install Wine/Box64, does not load PanVK, and does not execute Windows programs. The Play action must remain unavailable until R1 and the relevant launch path are implemented and tested.
+The UQBA Android app provides the library scanner, search, saved per-game preferences, OpenGL diagnostics, native Vulkan instance/device enumeration, and crash-report export. The v0.7.0 APK must pass CI and the probe must be run on the target phone before device-level Vulkan support can be confirmed. The app still does not bundle or install Wine/Box64, does not load PanVK, and does not execute Windows programs.
