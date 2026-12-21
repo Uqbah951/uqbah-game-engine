@@ -19,6 +19,12 @@ This build provides:
 
 The owner tested v0.7.0 on a Tecno LI6 / Mali-G57 MC2. Vulkan instance creation and physical-device enumeration passed (Vulkan 1.1.177, VK_KHR_swapchain advertised, graphics and compute queues available). This is not a rendering or game-compatibility test. Details: [docs/TARGET_DEVICE_VALIDATION.md](docs/TARGET_DEVICE_VALIDATION.md).
 
+## v0.8 runtime package manager foundation
+
+Settings now includes an Android Storage Access Framework ZIP importer for runtime bundles. It validates the ARM64 target, Android API level, manifest metadata, upstream HTTPS source, licence declaration, file inventory and SHA-256 checksums before activating a package in app-private storage. Bundle format: [docs/RUNTIME_BUNDLE_FORMAT.md](docs/RUNTIME_BUNDLE_FORMAT.md).
+
+This is package management only. No verified Android Wine + Box64 bundle is shipped, and no Windows process launcher/display/audio/input backend is integrated. The Play action remains disabled.
+
 ## Runtime status — important
 
 **This build does not execute Windows applications.** Wine, Box64 and a Mali-compatible Windows graphics path are not integrated into UQBA. Detected executables are library entries only. GTA V compatibility has not been verified on the target device. The Play action remains disabled.
