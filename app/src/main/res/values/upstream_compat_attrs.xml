@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Attributes referenced directly by the pinned upstream Winlator Java sources. -->
+    <attr name="colorPrimarySurface" format="color|reference" />
+    <attr name="colorAccent" format="color|reference" />
+    <attr name="colorError" format="color|reference" />
+</resources>
