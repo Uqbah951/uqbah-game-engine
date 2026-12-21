@@ -19,7 +19,7 @@
 | PulseAudio runtime | \`app/src/main/assets/pulseaudio.tzst\` | 45,548 bytes |
 | Wine container template | \`app/src/main/assets/container_pattern.tzst\` | 7,399,363 bytes |
 
-These are real upstream assets, not yet copied into or installed by UQBA. Their archive contents, hashes, executable permissions, licence notices and target-device behavior must be validated before publishing a UQBA runtime bundle.
+These are real upstream assets and are now fetched into UQBA's Android build from the pinned source commit. They are packaged as application assets, but are not yet extracted into UQBA's private rootfs or activated. Their archive contents, hashes, executable permissions, licence notices and target-device behavior must be validated before enabling runtime installation.
 
 ## Correct upstream process environment
 
@@ -49,8 +49,8 @@ The library now exposes a real **Prepare game files** action. This prepares file
 
 ## Remaining integration gates
 
-1. Vendor or fetch the pinned upstream engine source into the Android build while keeping UQBA's Compose launcher and package identity.
-2. Merge upstream manifest declarations, Java resources, native libraries, CMake targets and required Gradle dependencies.
+1. Fetch the pinned upstream engine source into the Android build while keeping UQBA's Compose launcher and package identity. (Implemented in this branch.)
+2. Merge upstream manifest declarations, Java resources, native libraries, CMake targets and required Gradle dependencies. (Implemented in this branch; CI build still pending.)
 3. Implement a UQBA-owned rootfs installer with safe tar/zstd extraction, symlink handling, checksum verification and versioned rollback.
 4. Adapt the X server display lifecycle to UQBA game profiles and the staged game path.
 5. Connect the input queue to the X server's keyboard, pointer and controller injection APIs.
