@@ -13,10 +13,9 @@ if(NOT DEFINED UQBA_WINLATOR_CPP_DIR OR NOT EXISTS "${UQBA_WINLATOR_CPP_DIR}/CMa
     message(FATAL_ERROR "Pinned Winlator Android engine source is missing. Run the Gradle fetchWinlatorEngine task first.")
 endif()
 
-# Import upstream native X-server/rendering bridges while keeping UQBA's app identity.
 add_subdirectory("${UQBA_WINLATOR_CPP_DIR}" "${CMAKE_BINARY_DIR}/winlator-engine")
 
-# The pinned upstream time helper uses POSIX clock APIs without including time.h.
+# CMake de-duplicates repeated -include flags; use one compatibility header.
 if(TARGET winlator)
-    target_compile_options(winlator PRIVATE -include time.h -include string.h -include stdlib.h)
+    target_compile_options(winlator PRIVATE "SHELL:-include ${CMAKE_CURRENT_LIST_DIR}/winlator_compat.h")
 endif()
