@@ -1,6 +1,6 @@
 # Target Device Validation — Tecno POVA 6 Neo
 
-Test supplied by the device owner on 21 December 2026 using UQBA Game Engine 0.7.0.
+Device report supplied on 21 December 2026 using UQBA Game Engine 0.7.0. The v0.10.0 build extends the in-app probe to attempt logical-device creation and graphics-queue retrieval; this section records the earlier device-owner report, not a claim that the new probe has been run on-device.
 
 ## Confirmed device
 - Manufacturer/model: TECNO / TECNO LI6
@@ -10,7 +10,7 @@ Test supplied by the device owner on 21 December 2026 using UQBA Game Engine 0.7
 - GLES vendor/renderer: ARM / Mali-G57 MC2
 - Vulkan hardware feature flag: advertised
 
-## Vulkan loader test — passed
+## Vulkan loader and physical-device test — passed
 The UQBA native probe executed inside the app process and reported:
 - Vulkan instance creation: passed
 - Physical devices: 1
@@ -24,7 +24,7 @@ The UQBA native probe executed inside the app process and reported:
 This confirms Android's system Vulkan loader can create an instance and enumerate the Mali-G57 device for UQBA. It is a meaningful prerequisite for future Vulkan-backed runtime work.
 
 ## What this test does not establish
-No logical Vulkan device was created. No Android surface, swapchain, rendered frame, shader compilation, memory import, DXVK, Wine, Box64, or Windows executable was tested. The report explicitly says the Windows runtime is not installed.
+The original 0.7.0 device report did not create a logical Vulkan device. The v0.10.0 probe now attempts logical-device creation, graphics-queue retrieval and a device-idle check. No Android surface, swapchain, rendered frame, shader compilation, memory import, DXVK, Wine, Box64, or Windows executable has yet been verified. The report explicitly says the Windows runtime is not installed.
 
 ## Graphics backend decision
 Use the stock Android Vulkan driver as the initial baseline. Do not replace it with PanVK simply because PanVK reports a newer Vulkan version. First build the runtime's Android surface/swapchain path against the system driver and run a known rendering test. PanVK can remain an optional later experiment if a real runtime integration mechanism is established and its results outperform or fix a demonstrated system-driver limitation.
