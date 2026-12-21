@@ -18,5 +18,5 @@ add_subdirectory("${UQBA_WINLATOR_CPP_DIR}" "${CMAKE_BINARY_DIR}/winlator-engine
 
 # The pinned upstream time helper uses POSIX clock APIs without including time.h.
 if(TARGET winlator)
-    target_compile_options(winlator PRIVATE -include time.h)
+    target_compile_options(winlator PRIVATE -include time.h -include string.h -include stdlib.h)
 endif()
