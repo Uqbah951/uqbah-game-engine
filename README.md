@@ -2,13 +2,14 @@
 
 An original Android-first Windows game library and runtime-management project.
 
-## Current development: v0.10.0 — Vulkan logical-device validation
+## Current development: v0.11.0 — Android runtime process boundary
 
 This build provides:
 - Original native Android Jetpack Compose interface.
 - Storage Access Framework game-folder selection and recursive executable scanning.
 - Per-game saved preferences.
 - Device diagnostics and native ARM64 Vulkan instance, physical-device, logical-device and graphics-queue probing.
+- A bounded Android process supervisor for verified runtime-package entrypoints, with separate stdout/stderr capture, timeout and termination handling.
 - Secure runtime ZIP staging with manifest and SHA-256 validation.
 - Android input-event transport for keyboard, gamepad axes, mouse/stylus and touch-control adapters.
 - Android low-latency PCM audio output sink (48 kHz, stereo, signed 16-bit).
@@ -16,7 +17,7 @@ This build provides:
 
 ## Runtime status — important
 
-**UQBA still does not execute Windows applications.** The v0.9 audio and input classes are Android-side integration interfaces; Wine/Box64 are not yet ported, and no runtime currently feeds PCM audio or consumes the input queue. The Play action remains disabled. GTA V compatibility has not been verified.
+**UQBA still does not execute Windows applications.** The v0.9 audio and input classes are Android-side integration interfaces; Wine/Box64 are not yet ported, and no runtime currently feeds PCM audio or consumes the input queue. The Play action remains disabled. The process supervisor is a low-level execution boundary only; no Android-targeted Wine + Box64 runtime is bundled or wired to Windows game launching. GTA V compatibility has not been verified.
 
 The target Tecno POVA 6 Neo / Helio G99 Ultimate / Mali-G57 MC2 previously passed Vulkan instance creation and physical-device enumeration. v0.10.0 adds logical-device/queue validation; Android surface presentation and rendered-frame testing remain outstanding.
 
