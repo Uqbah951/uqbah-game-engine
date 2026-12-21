@@ -1,5 +1,6 @@
 import java.io.File
 import java.net.URL
+import java.security.MessageDigest
 import java.util.zip.ZipFile
 
 plugins {
@@ -48,6 +49,35 @@ val fetchWinlatorEngine = tasks.register("fetchWinlatorEngine") {
             if (nativeCmake.isFile) {
                 nativeCmake.writeText(nativeCmake.readText().replace("add_subdirectory(midihandler)", ""))
             }
+
+            val assetDir = File(mainDir, "assets")
+            val requiredAssets = listOf(
+                "rootfs.tzst",
+                "box64/box64-0.4.4.tzst",
+                "box64/default.box64rc",
+                "container_pattern.tzst",
+                "common_dlls.json"
+            )
+            val checksumManifest = StringBuilder("{\n")
+            requiredAssets.forEachIndexed { index, relative ->
+                val asset = File(assetDir, relative)
+                require(asset.isFile) { "Pinned Winlator runtime asset is missing: " + relative }
+                val digest = MessageDigest.getInstance("SHA-256")
+                asset.inputStream().buffered().use { input ->
+                    val buffer = ByteArray(64 * 1024)
+                    while (true) {
+                        val count = input.read(buffer)
+                        if (count < 0) break
+                        digest.update(buffer, 0, count)
+                    }
+                }
+                val hash = digest.digest().joinToString("") { "%02x".format(it) }
+                checksumManifest.append("  \"").append(relative).append("\": \"").append(hash).append("\"")
+                if (index != requiredAssets.lastIndex) checksumManifest.append(",")
+                checksumManifest.append("\n")
+            }
+            checksumManifest.append("}\n")
+            File(assetDir, "uqba-runtime-checksums.json").writeText(checksumManifest.toString())
         }
     }
 }
