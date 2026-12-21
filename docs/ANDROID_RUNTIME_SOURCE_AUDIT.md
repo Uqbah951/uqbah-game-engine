@@ -41,20 +41,20 @@ The pinned upstream display path is not a simple Android Activity that can be la
 
 Therefore UQBA must integrate the engine source and its native/resource dependencies as a coherent Android build component. Calling its non-exported Activity by intent, copying only the Activity source, or placing its APK beside UQBA would not constitute integration.
 
-## UQBA-specific bridge added in this branch
+## UQBA integration now implemented in this branch
 
 \`SafGameStager\` copies the selected executable's complete parent directory from the Storage Access Framework into UQBA private storage. This is necessary because arbitrary document-provider URIs are not ordinary Linux filesystem paths. It checks file names, limits traversal, checks available space, supports coroutine cancellation, writes to a temporary directory and atomically renames the completed copy.
 
-The library now exposes a real **Prepare game files** action. This prepares files for a future runtime; it does not launch the executable.
+The library exposes **Prepare game files** and **Launch with UQBA** actions. The launch path installs the pinned rootfs/Box64 assets on first use, creates an upstream Wine container, maps the staged game directory as a private F: drive, and starts an UQBA-owned Activity subclass of the upstream X-server display. The subclass forwards key, pointer and touch events to the upstream display while also recording normalized UQBA input packets.
 
 ## Remaining integration gates
 
 1. Fetch the pinned upstream engine source into the Android build while keeping UQBA's Compose launcher and package identity. (Implemented in this branch.)
 2. Merge upstream manifest declarations, Java resources, native libraries, CMake targets and required Gradle dependencies. (Implemented in this branch; CI build still pending.)
-3. Implement a UQBA-owned rootfs installer with safe tar/zstd extraction, symlink handling, checksum verification and versioned rollback.
-4. Adapt the X server display lifecycle to UQBA game profiles and the staged game path.
-5. Connect the input queue to the X server's keyboard, pointer and controller injection APIs.
-6. Connect ALSA/PulseAudio output to Android audio and handle pause/resume.
-7. Build arm64 APKs in CI, then verify Wine prefix creation, a known lightweight Windows test program, graphics presentation, audio and controls on the Tecno POVA 6 Neo.
+3. Rootfs installer and first-container creation are implemented with pinned assets and SHA-256 verification; verify extraction and rollback on device.
+4. X-server display lifecycle is connected through the UQBA display Activity and staged F: drive mapping; verify window presentation on device.
+5. Upstream touch/gamepad/key handling is active in the display Activity, with UQBA event capture; verify physical controller and touchscreen behavior.
+6. The initial container uses the upstream ALSA Android audio server; verify audible output and pause/resume.
+7. Complete CI build, then verify Wine prefix creation and a known lightweight Windows test program before testing larger games on the Tecno POVA 6 Neo.
 
 Do not enable Play until these gates pass. GTA V remains unverified.
