@@ -31,6 +31,7 @@ The target Tecno POVA 6 Neo / Helio G99 Ultimate / Mali-G57 MC2 previously passe
 - [Pinned Android runtime source audit](docs/ANDROID_RUNTIME_SOURCE_AUDIT.md)
 - [SAF game-file staging](docs/SAF_GAME_STAGING.md)
 - [Wine + Box64 integration boundary](docs/WINE_BOX64_INTEGRATION.md)
+- [Third-party runtime licences and notices](docs/THIRD_PARTY_RUNTIME_NOTICES.md)
 
 ## Build debug APK with GitHub Actions
 
