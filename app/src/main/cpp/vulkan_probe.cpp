@@ -120,8 +120,8 @@ std::string probe() {
             }
             compute = compute || (queue.queueFlags & VK_QUEUE_COMPUTE_BIT) != 0;
         }
-        out << "  Graphics queue: " << (graphics ? "available" : "not found") << "\\n";
-        out << "  Compute queue: " << (compute ? "available" : "not found") << "\\n";
+        out << "  Graphics queue: " << (graphics ? "available" : "not found") << "\n";
+        out << "  Compute queue: " << (compute ? "available" : "not found") << "\n";
 
         if (graphicsFamily != UINT32_MAX) {
             const float priority = 1.0f;
@@ -143,19 +143,19 @@ std::string probe() {
                 VkQueue graphicsQueue = VK_NULL_HANDLE;
                 vkGetDeviceQueue(logicalDevice, graphicsFamily, 0, &graphicsQueue);
                 const VkResult idleStatus = vkDeviceWaitIdle(logicalDevice);
-                out << "  Logical device creation: PASSED\\n";
+                out << "  Logical device creation: PASSED\n";
                 out << "  Graphics queue retrieval: "
-                    << (graphicsQueue != VK_NULL_HANDLE ? "PASSED" : "FAILED") << "\\n";
+                    << (graphicsQueue != VK_NULL_HANDLE ? "PASSED" : "FAILED") << "\n";
                 out << "  Device idle check: "
                     << (idleStatus == VK_SUCCESS ? "PASSED" : resultForVk("vkDeviceWaitIdle", idleStatus))
-                    << "\\n";
+                    << "\n";
                 vkDestroyDevice(logicalDevice, nullptr);
             } else {
                 out << "  Logical device creation: "
-                    << resultForVk("vkCreateDevice", deviceStatus) << "\\n";
+                    << resultForVk("vkCreateDevice", deviceStatus) << "\n";
             }
         } else {
-            out << "  Logical device creation: SKIPPED (no graphics queue)\\n";
+            out << "  Logical device creation: SKIPPED (no graphics queue)\n";
         }
     }
 
