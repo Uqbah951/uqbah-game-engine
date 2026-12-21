@@ -24,7 +24,7 @@ Do not download an arbitrary Linux Wine tarball and label it an Android runtime.
 
 Do not select Qualcomm Turnip as the default: it targets Adreno GPUs.
 
-A promising candidate is JimVulkan's MIT-licensed PanVK port for stock Android: https://github.com/JimVulkan/mali-panvk. Its upstream documentation lists Mali-G57 among supported Valhall GPUs and devices using Mali-G57 with MediaTek Helio G99 among its test devices. This remains a candidate, not proof that UQBA can load it inside its own process.
+A promising candidate is JimVulkan's MIT-licensed PanVK port for stock Android: https://github.com/JimVulkan/mali-panvk. Its current r11 release is based on Mesa 27.0.0-devel and advertises Vulkan 1.4 for Mali-G57. Upstream lists Galaxy A15 and Tab A11 devices using Mali-G57 with MediaTek Helio G99 among its tested devices. However, a December 2026 upstream issue reports severe rendering corruption in GTA V on a Mali-G57 MC2 / Helio G99 phone using r10: the game reached the scene but rendered a grey frame with artifacts. That report is not a test on the Tecno POVA 6 Neo, but it is a direct warning that a driver passing Vulkan version checks does not guarantee GTA V rendering. PanVK's published ZIP is intended for emulators and launchers that load custom driver ZIPs; it is not automatically loadable by a normal Android app. Treat it as an experimental candidate, not an integration-ready dependency. See https://github.com/JimVulkan/mali-panvk/releases and https://github.com/JimVulkan/mali-panvk/issues/36.
 
 ### Vulkan diagnostic status
 
@@ -34,7 +34,7 @@ This is stronger than checking FEATURE_VULKAN_HARDWARE_LEVEL, but it is not a re
 
 ### Required PanVK validation before integration
 
-- Pin and review an upstream commit; retain the complete NOTICE and licence payload.
+- Pin and review an upstream commit/release; retain the complete NOTICE and licence payload. The current upstream build instructions require Android NDK r29 or newer, so the app's r27 diagnostic NDK is not suitable for building PanVK.
 - Inspect generated package ABI, ELF dependencies and Android API requirements.
 - Determine a supported, non-root mechanism for loading the driver from UQBA's own process. Do not assume a launcher-specific driver ZIP loader can be reused by an ordinary Android app.
 - Test surface presentation, swapchain, memory import/export, shader compilation, device loss and app restart on the Tecno POVA 6 Neo.
