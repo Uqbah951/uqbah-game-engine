@@ -2,7 +2,7 @@ name: Build Android APK
 
 on:
   push:
-    branches: [ "main", "development/v0.3-launcher" ]
+    branches: [ "main", "development/v0.3-launcher", "development/v0.4-game-profiles" ]
   workflow_dispatch:
 
 permissions:
