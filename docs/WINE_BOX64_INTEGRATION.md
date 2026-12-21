@@ -32,8 +32,8 @@ All executable and library files must be included in the existing `files` SHA-25
 
 - No Android Wine/Box64 binaries are included in this repository.
 - No compatible runtime bundle is published by UQBA yet.
-- The current library scanner uses Storage Access Framework URIs; a SAF-to-runtime file access strategy is still required before games selected from arbitrary document providers can be launched.
-- The current app UI does not call this adapter yet.
+- The library now stages the selected executable's complete parent directory into private filesystem storage; the upstream container still needs a drive mapping for that staged path.
+- The current app UI does not call this adapter yet. The pinned upstream engine source is now fetched and compiled by the Android build, but its rootfs/container/display lifecycle is not yet invoked from UQBA.
 - Android surface presentation, Mali rendering, audio/input consumption and an end-to-end Windows executable test remain outstanding.
 
 The upstream Winlator project demonstrates a complete Android Wine + Box64 stack and is licensed LGPL-2.1; UQBA must retain required notices and corresponding source if code is adapted. Box64's own Termux documentation calls its native Termux mode experimental and notes it does not run Linux binaries in that configuration. A proper runtime therefore needs a reviewed Android-specific build and dependency set, not just the Box64 executable copied into an APK.
