@@ -1,5 +1,6 @@
 package com.uqbah.gameengine
 
+import android.app.Activity
 import android.content.Context
 import android.net.Uri
 import android.os.Bundle
@@ -316,9 +317,31 @@ private fun UqbaGameEngineApp() {
                                             },
                                             enabled = !stagingGame && selectedUri != null
                                         ) { Text(if (stagingGame) "Preparing…" else "Prepare game files") }
-                                        Button(onClick = { /* Play remains disabled until the Android Wine/display/input backend is verified. */ }, enabled = false) {
+                                        Button(
+                                            onClick = {
+                                                val tree = selectedUri
+                                                val activity = context as? Activity
+                                                if (tree != null && activity != null) scope.launch {
+                                                    stagingGame = true
+                                                    stagingStatus = "Preparing ${game.title} files…"
+                                                    try {
+                                                        val staged = withContext(Dispatchers.IO) {
+                                                            SafGameStager.stageExecutable(context, tree, game.documentUri)
+                                                        }
+                                                        stagingStatus = "Installing Android Wine + Box64 runtime on first launch…"
+                                                        UqbaWinlatorEngine.launch(activity, staged.executable, game.title)
+                                                        stagingStatus = "UQBA display opened. First Wine prefix setup may take several minutes."
+                                                    } catch (error: Exception) {
+                                                        stagingStatus = "Launch failed: " + (error.message ?: error.javaClass.simpleName)
+                                                    } finally {
+                                                        stagingGame = false
+                                                    }
+                                                }
+                                            },
+                                            enabled = !stagingGame && selectedUri != null
+                                        ) {
                                             androidx.compose.material3.Icon(Icons.Filled.PlayArrow, contentDescription = null)
-                                            Text("  Play (runtime not installed)")
+                                            Text("  Launch with UQBA")
                                         }
                                     }
                                     Text(stagingStatus, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
