@@ -17,7 +17,7 @@ This build provides:
 
 ## Runtime status — important
 
-**UQBA still does not execute Windows applications.** The current branch adds a real SAF-to-private-filesystem staging path and a manifest-based Wine/Box64 launch adapter, but the upstream Android rootfs, Wine, Box64, X server, shared-memory bridge, audio server and native engine sources are not yet integrated into the UQBA build. The Play action remains disabled. GTA V compatibility has not been verified.
+**UQBA still does not execute Windows applications.** The current branch adds a real SAF-to-private-filesystem staging path and a manifest-based Wine/Box64 launch adapter, The build now fetches and compiles the pinned LGPL-2.1 Winlator Android engine sources, native renderer/X-server libraries, resources and runtime assets while retaining UQBA's package ID and Compose launcher. However, UQBA does not yet install the rootfs, create a Wine container, or invoke the upstream X-server display lifecycle; audio and input are not yet connected end-to-end. The Play action remains disabled. GTA V compatibility has not been verified.
 
 The target Tecno POVA 6 Neo / Helio G99 Ultimate / Mali-G57 MC2 previously passed Vulkan instance creation and physical-device enumeration. v0.10.0 adds logical-device/queue validation; Android surface presentation and rendered-frame testing remain outstanding.
 
