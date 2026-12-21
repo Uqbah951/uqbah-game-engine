@@ -15,6 +15,10 @@ This build provides:
 - Shareable diagnostic report and app-private uncaught-exception crash report.
 - GitHub Actions build of the arm64-v8a APK, including the Android NDK native library.
 
+## Target-device Vulkan validation
+
+The owner tested v0.7.0 on a Tecno LI6 / Mali-G57 MC2. Vulkan instance creation and physical-device enumeration passed (Vulkan 1.1.177, VK_KHR_swapchain advertised, graphics and compute queues available). This is not a rendering or game-compatibility test. Details: [docs/TARGET_DEVICE_VALIDATION.md](docs/TARGET_DEVICE_VALIDATION.md).
+
 ## Runtime status — important
 
 **This build does not execute Windows applications.** Wine, Box64 and a Mali-compatible Windows graphics path are not integrated into UQBA. Detected executables are library entries only. GTA V compatibility has not been verified on the target device. The Play action remains disabled.
