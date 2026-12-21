@@ -1,24 +1,37 @@
 # UQBA Game Engine
 
-An Android-first launcher project for managing compatible Windows PC game installations.
+An original Android-first Windows game library and runtime-management project.
 
-## Current status: prototype launcher (v0.1.0)
+## Current release: v0.3.0 — launcher foundation
 
-This first build provides:
-- A native Android launcher interface.
-- A Storage Access Framework folder picker.
-- A basic Library and Settings screen.
-- GitHub Actions workflow to build a debug APK.
+This build provides:
+- Native Android Jetpack Compose interface.
+- Storage Access Framework folder selection with persisted access.
+- Recursive Windows executable scanning.
+- Game-library search.
+- Optional visibility for installers and utility executables.
+- Device diagnostics: manufacturer, model, Android version and supported ABIs.
+- GitHub Actions debug APK workflow.
 
-**Important:** This prototype does not yet run Windows games. A launcher cannot execute a Windows `.exe` by itself. Future milestones must integrate and validate a compatible Windows runtime, ARM64 CPU translation, and graphics translation stack. Performance and GTA V compatibility are not guaranteed, especially on Mali GPUs.
+## Runtime status — important
 
-## Build with GitHub Actions
+**This build does not execute Windows applications.** The runtime status screen reports that Wine, Box64 and a Mali-compatible graphics stack are not integrated into UQBA yet. Detected executables are library entries only. GTA V compatibility has not been verified on the target device.
 
-1. Upload the project files to the repository's `main` branch.
-2. Open the repository's **Actions** tab.
-3. Select **Build Android APK**.
-4. Tap **Run workflow** (or push a commit to trigger it).
-5. Open the completed workflow run and download the `uqba-game-engine-debug` artifact.
+The next engineering milestone is a legally compatible, separately managed ARM64 runtime with explicit licensing, architecture and GPU compatibility checks. The target Mali-G57 must not be treated as an Adreno GPU; Adreno-only Turnip drivers are not a valid default.
 
-## Package
-`com.uqbah.gameengine`
+## Target device
+
+Tecno POVA 6 Neo, MediaTek Helio G99 Ultimate, Mali-G57 MC2, Android 15. Runtime performance and Windows-game compatibility remain subject to real-device testing.
+
+## Build debug APK with GitHub Actions
+
+1. Open **Actions**.
+2. Select **Build Android APK**.
+3. Run the workflow on the desired branch, or push a commit.
+4. Download the `uqba-game-engine-debug` artifact from the completed run.
+
+Package: `com.uqbah.gameengine`
+
+## Licences and third-party components
+
+UQBA's original Android code is maintained in this repository. Any future Wine, Box64, Mesa, DXVK or VKD3D integration must retain the applicable upstream licences, notices and source-offer obligations. No third-party runtime binaries are bundled in v0.3.0.
