@@ -38,12 +38,14 @@ internal object DeviceDiagnostics {
 
     fun report(context: Context, detectedCount: Int, folderName: String): String {
         val gl = probeOpenGl()
-        val vulkan = Build.VERSION.SDK_INT >= 29 && context.packageManager.hasSystemFeature(PackageManager.FEATURE_VULKAN_HARDWARE_LEVEL)
+        val vulkanAdvertised = Build.VERSION.SDK_INT >= 29 &&
+            context.packageManager.hasSystemFeature(PackageManager.FEATURE_VULKAN_HARDWARE_LEVEL)
+        val vulkanProbe = VulkanDiagnostics.report()
         val crash = File(context.filesDir, CRASH_FILE)
         return buildString {
             appendLine("UQBA GAME ENGINE — DEVICE REPORT")
             appendLine("Generated: ${timestamp()}")
-            appendLine("App version: 0.5.0")
+            appendLine("App version: 0.7.0")
             appendLine("Manufacturer: ${Build.MANUFACTURER}")
             appendLine("Model: ${Build.MODEL}")
             appendLine("Device: ${Build.DEVICE}")
@@ -52,7 +54,9 @@ internal object DeviceDiagnostics {
             appendLine("OpenGL ES vendor: ${gl.vendor}")
             appendLine("OpenGL ES renderer: ${gl.renderer}")
             appendLine("OpenGL ES version: ${gl.version}")
-            appendLine("Vulkan hardware feature advertised: ${if (vulkan) "yes" else "no / not reported"}")
+            appendLine("Vulkan hardware feature advertised: ${if (vulkanAdvertised) "yes" else "no / not reported"}")
+            appendLine("Vulkan API probe:")
+            appendLine(vulkanProbe)
             appendLine("Detected EXE files: $detectedCount")
             appendLine("Selected game folder: $folderName")
             appendLine("Windows runtime: NOT INSTALLED IN UQBA")
@@ -61,7 +65,7 @@ internal object DeviceDiagnostics {
                 appendLine("\n----- LAST CRASH -----")
                 appendLine(runCatching { crash.readText() }.getOrDefault("Unable to read crash report"))
             }
-            appendLine("\nGPU capability reporting does not certify Wine, Box64, DXVK or game compatibility.")
+            appendLine("\nVulkan instance/device enumeration does not certify surface presentation, swapchain, DXVK, Wine, Box64 or game compatibility.")
         }
     }
 
