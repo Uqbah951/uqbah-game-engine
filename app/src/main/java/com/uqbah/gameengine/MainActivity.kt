@@ -316,7 +316,7 @@ private fun UqbaGameEngineApp() {
                         verticalArrangement = Arrangement.spacedBy(14.dp)
                     ) {
                         Text("Settings", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-                        Text("UQBA Game Engine 0.9.0", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                        Text("UQBA Game Engine 0.10.0", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                         Text("DEVICE DIAGNOSTICS", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                         Text("Manufacturer: ${Build.MANUFACTURER}")
                         Text("Model: ${Build.MODEL}")
