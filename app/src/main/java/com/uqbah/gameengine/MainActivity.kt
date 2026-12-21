@@ -109,7 +109,7 @@ private fun UqbaGameEngineApp() {
     var searchQuery by remember { mutableStateOf("") }
     var showUtilities by remember { mutableStateOf(false) }
     var profileGame by remember { mutableStateOf<DetectedGame?>(null) }
-    var runtimeStatus by remember { mutableStateOf(RuntimePackageManager.installed(context)?.let { "Installed bundle: ${it.id} ${it.version}. Execution backend is not connected." } ?: "No compatible runtime bundle installed.") }
+    var runtimeStatus by remember { mutableStateOf("Built-in Android Wine 10.10 + Box64 0.4.4 source is included. Private rootfs installation runs on first game launch; device execution is not yet verified.") }
     var runtimeBusy by remember { mutableStateOf(false) }
     var stagingGame by remember { mutableStateOf(false) }
     var stagingStatus by remember { mutableStateOf("Game files remain in their selected storage until prepared for the runtime.") }
@@ -377,13 +377,14 @@ private fun UqbaGameEngineApp() {
                         Text("LIBRARY", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                         Text("Detected executables: ${games.size}")
                         Text("Selected folder: $selectedFolderName")
-                        Text("RUNTIME MANAGER", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                        Text("BUILT-IN ANDROID RUNTIME", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                         Text(runtimeStatus, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("UQBA fetches the pinned LGPL-2.1 Android engine source at build time. The first game launch extracts the Wine rootfs and Box64 0.4.4 into private storage, then opens the UQBA game display with upstream X-server, touch/gamepad and ALSA services.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("OPTIONAL RUNTIME PACKAGE IMPORT", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                         Button(onClick = { runtimePicker.launch(arrayOf("application/zip", "application/x-zip-compressed", "application/octet-stream")) }, enabled = !runtimeBusy, modifier = Modifier.fillMaxWidth()) {
-                            Text(if (runtimeBusy) "Validating package…" else "Import Android ARM64 runtime ZIP")
+                            Text(if (runtimeBusy) "Validating package…" else "Import optional UQBA runtime ZIP")
                         }
-                        Text("Only UQBA runtime bundles with a root uqba-runtime.json manifest, declared SHA-256 checksums, ARM64 ABI and licence/source metadata are accepted. No official compatible Wine + Box64 bundle is currently shipped.", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text("A validated package is not proof of execution: Windows launching remains disabled until UQBA's Android process, Wine prefix, display, audio and input backend is integrated and tested.")
+                        Text("Imported custom packages are currently stored separately and do not replace the built-in engine. First-launch installation and game compatibility still require testing on this device.", color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
