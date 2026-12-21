@@ -45,7 +45,7 @@ internal object DeviceDiagnostics {
         return buildString {
             appendLine("UQBA GAME ENGINE — DEVICE REPORT")
             appendLine("Generated: ${timestamp()}")
-            appendLine("App version: 0.7.0")
+            appendLine("App version: 0.8.0")
             appendLine("Manufacturer: ${Build.MANUFACTURER}")
             appendLine("Model: ${Build.MODEL}")
             appendLine("Device: ${Build.DEVICE}")
@@ -59,7 +59,7 @@ internal object DeviceDiagnostics {
             appendLine(vulkanProbe)
             appendLine("Detected EXE files: $detectedCount")
             appendLine("Selected game folder: $folderName")
-            appendLine("Windows runtime: NOT INSTALLED IN UQBA")
+            appendLine("Windows runtime: ${RuntimePackageManager.installed(context)?.let { "BUNDLE ${it.id} ${it.version} (not execution-tested)" } ?: "NOT INSTALLED IN UQBA"}")
             appendLine("Crash report available: ${crash.exists()}")
             if (crash.exists()) {
                 appendLine("\n----- LAST CRASH -----")
