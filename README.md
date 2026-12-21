@@ -2,7 +2,7 @@
 
 An original Android-first Windows game library and runtime-management project.
 
-## Current release: v0.3.0 — launcher foundation
+## Current development: v0.4.0 — per-game profiles
 
 This build provides:
 - Native Android Jetpack Compose interface.
@@ -11,6 +11,7 @@ This build provides:
 - Game-library search.
 - Optional visibility for installers and utility executables.
 - Device diagnostics: manufacturer, model, Android version and supported ABIs.
+- Per-game saved configuration profiles: resolution, graphics preference, performance preset and input preference.
 - GitHub Actions debug APK workflow.
 
 ## Runtime status — important
@@ -34,4 +35,4 @@ Package: `com.uqbah.gameengine`
 
 ## Licences and third-party components
 
-UQBA's original Android code is maintained in this repository. Any future Wine, Box64, Mesa, DXVK or VKD3D integration must retain the applicable upstream licences, notices and source-offer obligations. No third-party runtime binaries are bundled in v0.3.0.
+UQBA's original Android code is maintained in this repository. Any future Wine, Box64, Mesa, DXVK or VKD3D integration must retain the applicable upstream licences, notices and source-offer obligations. No third-party runtime binaries are bundled in v0.4.0.
