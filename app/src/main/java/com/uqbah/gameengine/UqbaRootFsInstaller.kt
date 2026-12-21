@@ -5,6 +5,8 @@ import com.winlator.core.FileUtils
 import com.winlator.core.TarCompressorUtils
 import com.winlator.xenvironment.RootFS
 import java.io.File
+import java.security.MessageDigest
+import org.json.JSONObject
 
 /** Installs the pinned upstream Android rootfs/Wine and Box64 assets atomically. */
 internal object UqbaRootFsInstaller {
@@ -12,7 +14,38 @@ internal object UqbaRootFsInstaller {
 
     data class Result(val rootDirectory: File, val alreadyInstalled: Boolean)
 
+    fun verifyEngineAssets(context: Context) {
+        val manifest = context.assets.open("uqba-runtime-checksums.json").bufferedReader().use {
+            JSONObject(it.readText())
+        }
+        val required = listOf(
+            "rootfs.tzst",
+            "box64/box64-0.4.4.tzst",
+            "box64/default.box64rc",
+            "container_pattern.tzst",
+            "common_dlls.json"
+        )
+        for (path in required) {
+            val expected = manifest.optString(path).lowercase()
+            require(expected.matches(Regex("[a-f0-9]{64}"))) {
+                "Runtime checksum is missing or invalid for " + path
+            }
+            val digest = MessageDigest.getInstance("SHA-256")
+            context.assets.open(path).buffered().use { input ->
+                val buffer = ByteArray(64 * 1024)
+                while (true) {
+                    val count = input.read(buffer)
+                    if (count < 0) break
+                    digest.update(buffer, 0, count)
+                }
+            }
+            val actual = digest.digest().joinToString("") { "%02x".format(it) }
+            require(actual == expected) { "Runtime asset checksum mismatch: " + path }
+        }
+    }
+
     fun install(context: Context): Result {
+        verifyEngineAssets(context)
         val current = RootFS.find(context)
         val root = current.rootDir
         val box64 = File(root, "usr/local/bin/box64")
