@@ -59,7 +59,7 @@ internal object RuntimePackageManager {
                         val entry = zip.nextEntry ?: break
                         entries++
                         if (entries > MAX_ENTRIES) throw IllegalArgumentException("Archive contains too many files.")
-                        val name = entry.name.replace('\\\\', '/')
+                        val name = entry.name.replace('\\', '/')
                         if (name.startsWith("/") || name.split('/').any { it == ".." } || name.contains(':')) {
                             throw IllegalArgumentException("Unsafe archive path: $name")
                         }
