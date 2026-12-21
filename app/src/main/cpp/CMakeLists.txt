@@ -15,3 +15,8 @@ endif()
 
 # Import upstream native X-server/rendering bridges while keeping UQBA's app identity.
 add_subdirectory("${UQBA_WINLATOR_CPP_DIR}" "${CMAKE_BINARY_DIR}/winlator-engine")
+
+# The pinned upstream time helper uses POSIX clock APIs without including time.h.
+if(TARGET winlator)
+    target_compile_options(winlator PRIVATE -include time.h)
+endif()
