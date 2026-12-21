@@ -2,11 +2,11 @@
 
 An original Android-first Windows game library and runtime-management project.
 
-## Current development: v0.11.0 — Android runtime process boundary
+## Current development: v0.15.0 — SAF game staging and Android runtime source audit
 
 This build provides:
 - Original native Android Jetpack Compose interface.
-- Storage Access Framework game-folder selection and recursive executable scanning.
+- Storage Access Framework game-folder selection, recursive executable scanning, and private staging of complete game executable directories.
 - Per-game saved preferences.
 - Device diagnostics and native ARM64 Vulkan instance, physical-device, logical-device and graphics-queue probing.
 - A bounded Android process supervisor for verified runtime-package entrypoints, with separate stdout/stderr capture, timeout and termination handling.
@@ -17,7 +17,7 @@ This build provides:
 
 ## Runtime status — important
 
-**UQBA still does not execute Windows applications.** The v0.9 audio and input classes are Android-side integration interfaces; Wine/Box64 are not yet ported, and no runtime currently feeds PCM audio or consumes the input queue. The Play action remains disabled. The process supervisor is a low-level execution boundary only; it does not turn generic Linux binaries into Android executables. UQBA has not yet integrated an Android-targeted Wine + Box64 runtime, Wine prefix/display lifecycle, or a Windows launch adapter. GTA V compatibility has not been verified.
+**UQBA still does not execute Windows applications.** The current branch adds a real SAF-to-private-filesystem staging path and a manifest-based Wine/Box64 launch adapter, but the upstream Android rootfs, Wine, Box64, X server, shared-memory bridge, audio server and native engine sources are not yet integrated into the UQBA build. The Play action remains disabled. GTA V compatibility has not been verified.
 
 The target Tecno POVA 6 Neo / Helio G99 Ultimate / Mali-G57 MC2 previously passed Vulkan instance creation and physical-device enumeration. v0.10.0 adds logical-device/queue validation; Android surface presentation and rendered-frame testing remain outstanding.
 
@@ -27,6 +27,9 @@ The target Tecno POVA 6 Neo / Helio G99 Ultimate / Mali-G57 MC2 previously passe
 - [Runtime bundle format](docs/RUNTIME_BUNDLE_FORMAT.md)
 - [Audio and input bridge](docs/AUDIO_INPUT_BRIDGE.md)
 - [Target-device validation](docs/TARGET_DEVICE_VALIDATION.md)
+- [Pinned Android runtime source audit](docs/ANDROID_RUNTIME_SOURCE_AUDIT.md)
+- [SAF game-file staging](docs/SAF_GAME_STAGING.md)
+- [Wine + Box64 integration boundary](docs/WINE_BOX64_INTEGRATION.md)
 
 ## Build debug APK with GitHub Actions
 
@@ -39,4 +42,4 @@ Package: `com.uqbah.gameengine`
 
 ## Licences
 
-UQBA's Android code is original. Future Wine, Box64, Mesa, DXVK and VKD3D integration must retain upstream licence notices, source and attribution obligations. No third-party Windows runtime binaries are bundled in v0.11.0.
+UQBA's Android code is original. Future Wine, Box64, Mesa, DXVK and VKD3D integration must retain upstream licence notices, source and attribution obligations. No third-party Windows runtime binaries are bundled in v0.15.0.
