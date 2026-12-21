@@ -47,7 +47,7 @@ internal object UqbaRootFsInstaller {
             File(staging, "home").mkdirs()
             File(staging, "tmp").mkdirs()
             File(staging, "home/xuser").mkdirs()
-            FileUtils.chmod(stagedBox64, 0771)
+            FileUtils.chmod(stagedBox64, 0x1F9)
             FileUtils.chmod(stagedWine, 0771)
             FileUtils.chmod(File(staging, "tmp"), 0771)
 
