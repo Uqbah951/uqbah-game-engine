@@ -350,7 +350,7 @@ private fun UqbaGameEngineApp() {
                         }
                         item {
                             Text(
-                                "Detection and private file staging are available. Windows execution remains disabled until the Android Wine/display/input backend is integrated and tested.",
+                                "The Android Wine/Box64 launch path is now connected. Actual game execution, graphics, audio and controls still require verification on this device.",
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 style = MaterialTheme.typography.bodySmall
                             )
