@@ -17,7 +17,7 @@ This build provides:
 
 ## Runtime status — important
 
-**UQBA still does not execute Windows applications.** The v0.9 audio and input classes are Android-side integration interfaces; Wine/Box64 are not yet ported, and no runtime currently feeds PCM audio or consumes the input queue. The Play action remains disabled. The process supervisor is a low-level execution boundary only; no Android-targeted Wine + Box64 runtime is bundled or wired to Windows game launching. GTA V compatibility has not been verified.
+**UQBA still does not execute Windows applications.** The v0.9 audio and input classes are Android-side integration interfaces; Wine/Box64 are not yet ported, and no runtime currently feeds PCM audio or consumes the input queue. The Play action remains disabled. The process supervisor is a low-level execution boundary only; it does not turn generic Linux binaries into Android executables. UQBA has not yet integrated an Android-targeted Wine + Box64 runtime, Wine prefix/display lifecycle, or a Windows launch adapter. GTA V compatibility has not been verified.
 
 The target Tecno POVA 6 Neo / Helio G99 Ultimate / Mali-G57 MC2 previously passed Vulkan instance creation and physical-device enumeration. v0.10.0 adds logical-device/queue validation; Android surface presentation and rendered-frame testing remain outstanding.
 
@@ -39,4 +39,4 @@ Package: `com.uqbah.gameengine`
 
 ## Licences
 
-UQBA's Android code is original. Future Wine, Box64, Mesa, DXVK and VKD3D integration must retain upstream licence notices, source and attribution obligations. No third-party Windows runtime binaries are bundled in v0.10.0.
+UQBA's Android code is original. Future Wine, Box64, Mesa, DXVK and VKD3D integration must retain upstream licence notices, source and attribution obligations. No third-party Windows runtime binaries are bundled in v0.11.0.
