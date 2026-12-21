@@ -2,7 +2,7 @@
 
 An original Android-first Windows game library and runtime-management project.
 
-## Current development: v0.7.0 — native Vulkan diagnostics
+## Current development: v0.8.0 — verified runtime package manager foundation
 
 This build provides:
 - Original native Android Jetpack Compose interface.
@@ -50,8 +50,8 @@ Package: com.uqbah.gameengine
 
 ## Licences and third-party components
 
-UQBA's original Android code is maintained in this repository. The Vulkan probe links against Android NDK Vulkan headers and the platform Vulkan loader; it does not bundle a third-party Vulkan driver. Any future Wine, Box64, Mesa, DXVK or VKD3D integration must retain applicable upstream licences, notices and source-offer obligations. No third-party Windows runtime binaries are bundled in v0.7.0.
+UQBA's original Android code is maintained in this repository. The Vulkan probe links against Android NDK Vulkan headers and the platform Vulkan loader; it does not bundle a third-party Vulkan driver. Any future Wine, Box64, Mesa, DXVK or VKD3D integration must retain applicable upstream licences, notices and source-offer obligations. No third-party Windows runtime binaries are bundled in v0.8.0. The runtime ZIP importer validates package integrity and metadata only; it does not supply or execute Wine/Box64.
 
 ## Runtime integration roadmap
 
-See docs/RUNTIME_PORTING.md for Android Wine/Box64 constraints, Mali-G57 driver investigation, package integrity requirements and acceptance tests.
+See docs/RUNTIME_PORTING.md for Android Wine/Box64 constraints, Mali-G57 driver investigation, package integrity requirements and acceptance tests. See docs/RUNTIME_BUNDLE_FORMAT.md for the v0.8 runtime ZIP format.
