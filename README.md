@@ -2,7 +2,7 @@
 
 An original Android-first Windows game library and runtime-management project.
 
-## Current development: v0.4.0 — per-game profiles
+## Current development: v0.5.0 — diagnostics and crash reports
 
 This build provides:
 - Native Android Jetpack Compose interface.
@@ -10,7 +10,9 @@ This build provides:
 - Recursive Windows executable scanning.
 - Game-library search.
 - Optional visibility for installers and utility executables.
-- Device diagnostics: manufacturer, model, Android version and supported ABIs.
+- Device diagnostics: manufacturer, model, Android version, ABI, live OpenGL ES vendor/renderer/version and Vulkan feature advertisement.
+- Shareable diagnostic report including the latest captured application crash stack trace.
+- Uncaught-exception crash report capture to app-private storage.
 - Per-game saved configuration profiles: resolution, graphics preference, performance preset and input preference.
 - GitHub Actions debug APK workflow.
 
@@ -35,4 +37,11 @@ Package: `com.uqbah.gameengine`
 
 ## Licences and third-party components
 
-UQBA's original Android code is maintained in this repository. Any future Wine, Box64, Mesa, DXVK or VKD3D integration must retain the applicable upstream licences, notices and source-offer obligations. No third-party runtime binaries are bundled in v0.4.0.
+UQBA's original Android code is maintained in this repository. Any future Wine, Box64, Mesa, DXVK or VKD3D integration must retain the applicable upstream licences, notices and source-offer obligations. No third-party runtime binaries are bundled in v0.5.0.
+
+
+## Diagnostics limitations
+
+The OpenGL ES probe creates a temporary EGL context and reports the driver strings returned by Android. Vulkan reporting only checks the Android package feature flag; it does not establish Vulkan API version, driver conformance, or DXVK/VKD3D support. Crash reports are stored in the app's private files directory and are included only when the user chooses to share diagnostics.
+
+<!-- CI validation refresh -->

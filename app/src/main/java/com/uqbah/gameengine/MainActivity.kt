@@ -60,6 +60,7 @@ import kotlinx.coroutines.withContext
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        DeviceDiagnostics.installCrashHandler(applicationContext)
         setContent { UqbaGameEngineApp() }
     }
 }
@@ -282,13 +283,17 @@ private fun UqbaGameEngineApp() {
                         verticalArrangement = Arrangement.spacedBy(14.dp)
                     ) {
                         Text("Settings", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-                        Text("UQBA Game Engine 0.3.0", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                        Text("UQBA Game Engine 0.5.0", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                         Text("DEVICE DIAGNOSTICS", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                         Text("Manufacturer: ${Build.MANUFACTURER}")
                         Text("Model: ${Build.MODEL}")
                         Text("Android: ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})")
                         Text("Supported ABI: ${Build.SUPPORTED_ABIS.joinToString()}")
-                        Text("GPU: Android graphics driver (Mali / Adreno details require runtime GPU probing)")
+                        val diagnosticReport = remember(games.size, selectedFolderName) { DeviceDiagnostics.report(context, games.size, selectedFolderName) }
+                        Text(diagnosticReport.lineSequence().filter { it.startsWith("OpenGL ES") || it.startsWith("Vulkan") }.joinToString("\n"))
+                        Button(onClick = { DeviceDiagnostics.share(context, diagnosticReport) }, modifier = Modifier.fillMaxWidth()) {
+                            Text("Export diagnostics and crash report")
+                        }
                         Text("LIBRARY", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                         Text("Detected executables: ${games.size}")
                         Text("Selected folder: $selectedFolderName")
