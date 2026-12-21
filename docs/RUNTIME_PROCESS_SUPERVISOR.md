@@ -9,7 +9,8 @@
 - Canonical-path validation prevents the declared entrypoint from escaping the installed package directory.
 - The entrypoint must exist and be executable; UQBA attempts to set its owner execute bit.
 - Runtime HOME and temporary directories are isolated under the app's private files/cache directories.
-- Optional environment-variable names are validated before being passed to the child.
+- Optional environment-variable names and values are validated; NUL bytes are rejected.
+- UQBA-managed `HOME`, `TMPDIR`, `TMP`, `TEMP` and `LD_LIBRARY_PATH` variables cannot be overridden by callers, preserving the private working directories and runtime library search path.
 - stdout and stderr are drained independently to prevent a full pipe from blocking the child.
 - Each output stream is bounded to 128 KiB; excess output is marked as truncated.
 - The caller must choose a timeout between 1 second and 30 minutes. Timeout triggers graceful termination followed by forced termination if needed.

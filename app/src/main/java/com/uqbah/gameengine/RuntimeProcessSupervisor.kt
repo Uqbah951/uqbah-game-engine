@@ -102,12 +102,17 @@ internal object RuntimeProcessSupervisor {
         require(entrypoint.setExecutable(true, true) || entrypoint.canExecute()) {
             "Runtime entrypoint could not be marked executable."
         }
-        require(environment.keys.all { it.matches(Regex("[A-Z_][A-Z0-9_]*")) }) {
-            "Runtime environment contains an invalid variable name."
+        val protectedEnvironment = setOf("HOME", "TMPDIR", "TMP", "TEMP", "LD_LIBRARY_PATH")
+        require(environment.keys.all { it.matches(Regex("[A-Z_][A-Z0-9_]*")) && it !in protectedEnvironment }) {
+            "Runtime environment contains an invalid or UQBA-managed variable name."
+        }
+        require(environment.values.none { it.indexOf(0.toChar()) >= 0 }) {
+            "Runtime environment values cannot contain NUL characters."
         }
 
         val home = File(context.filesDir, "runtime-home").apply { mkdirs() }
         val temp = File(context.cacheDir, "runtime-tmp").apply { mkdirs() }
+        require(home.isDirectory && temp.isDirectory) { "Runtime HOME/TMP directories could not be prepared." }
         val builder = ProcessBuilder(listOf(entrypoint.absolutePath) + arguments)
             .directory(root)
             .redirectErrorStream(false)
