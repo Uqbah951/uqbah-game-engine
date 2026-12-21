@@ -8,7 +8,7 @@ import java.security.MessageDigest
 import java.util.zip.ZipInputStream
 
 /**
- * Installs a signed-by-digest, Android ARM64 runtime bundle into app-private storage.
+ * Installs a checksum-verified Android ARM64 runtime bundle into app-private storage.
  * This validates and stages components; it does not itself provide Wine or Box64.
  */
 internal object RuntimePackageManager {
@@ -53,6 +53,8 @@ internal object RuntimePackageManager {
             runtimeRoot.mkdirs()
             staging.mkdirs()
             val resolver = context.contentResolver
+            val archiveSize = resolver.openFileDescriptor(uri, "r")?.use { it.statSize } ?: -1L
+            if (archiveSize > MAX_ARCHIVE_BYTES) throw IllegalArgumentException("Runtime ZIP exceeds the 2 GiB archive limit.")
             val input = resolver.openInputStream(uri) ?: return fail(staging, "Cannot read selected ZIP file.")
             var expanded = 0L
             var entries = 0
@@ -102,7 +104,9 @@ internal object RuntimePackageManager {
             if (entrypoint.startsWith("/") || entrypoint.split('/').any { it == ".." }) throw IllegalArgumentException("Invalid entrypoint path.")
             val entryFile = File(staging, entrypoint)
             if (!entryFile.isFile) throw IllegalArgumentException("Declared runtime entrypoint is missing.")
+            if (json.optInt("schemaVersion", -1) != 1) throw IllegalArgumentException("Unsupported runtime manifest schema.")
             val files = json.getJSONObject("files")
+            if (!files.has(entrypoint)) throw IllegalArgumentException("Entrypoint must be covered by the SHA-256 file map.")
             val iterator = files.keys()
             var verified = 0
             while (iterator.hasNext()) {
@@ -118,7 +122,7 @@ internal object RuntimePackageManager {
             if (verified == 0) throw IllegalArgumentException("Manifest contains no SHA-256 file checksums.")
             val licence = json.optString("license").trim()
             val source = json.optString("sourceUrl").trim()
-            if (licence.isEmpty() || source.isEmpty()) throw IllegalArgumentException("Manifest must declare licence and upstream source URL.")
+            if (licence.isEmpty() || !source.startsWith("https://")) throw IllegalArgumentException("Manifest must declare a licence and HTTPS upstream source URL.")
             val destination = File(runtimeRoot, id)
             if (destination.exists()) destination.deleteRecursively()
             if (!staging.renameTo(destination)) throw IllegalStateException("Could not activate validated runtime package.")
