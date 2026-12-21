@@ -4,6 +4,8 @@ import android.content.Context
 import android.net.Uri
 import android.os.Bundle
 import android.os.Build
+import android.view.KeyEvent
+import android.view.MotionEvent
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
@@ -58,6 +60,23 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 class MainActivity : ComponentActivity() {
+    private val runtimeAudioOutput by lazy { RuntimeAudioOutput() }
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        RuntimeInputRouter.offerKey(event)
+        return super.dispatchKeyEvent(event)
+    }
+
+    override fun dispatchGenericMotionEvent(event: MotionEvent): Boolean {
+        RuntimeInputRouter.offerMotion(event)
+        return super.dispatchGenericMotionEvent(event)
+    }
+
+    override fun onDestroy() {
+        runtimeAudioOutput.close()
+        super.onDestroy()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         DeviceDiagnostics.installCrashHandler(applicationContext)
@@ -297,7 +316,7 @@ private fun UqbaGameEngineApp() {
                         verticalArrangement = Arrangement.spacedBy(14.dp)
                     ) {
                         Text("Settings", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-                        Text("UQBA Game Engine 0.7.0", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                        Text("UQBA Game Engine 0.9.0", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                         Text("DEVICE DIAGNOSTICS", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                         Text("Manufacturer: ${Build.MANUFACTURER}")
                         Text("Model: ${Build.MODEL}")
