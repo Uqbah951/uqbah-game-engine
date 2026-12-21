@@ -1,4 +1,4 @@
-package com.uqba.gameengine
+package com.uqbah.gameengine
 
 import android.content.SharedPreferences
 import androidx.compose.foundation.layout.Arrangement
