@@ -86,6 +86,7 @@ private fun UqbaGameEngineApp() {
     var selectedTab by remember { mutableStateOf(0) }
     var searchQuery by remember { mutableStateOf("") }
     var showUtilities by remember { mutableStateOf(false) }
+    var profileGame by remember { mutableStateOf<DetectedGame?>(null) }
     val visibleGames = games.filter { game ->
         (showUtilities || !game.executableName.lowercase().let { it in setOf("7z.exe", "wget.exe", "unins000.exe", "setup.exe", "crashreport.exe", "playgtav.exe") }) &&
             (game.title.contains(searchQuery, true) || game.executableName.contains(searchQuery, true))
@@ -256,9 +257,12 @@ private fun UqbaGameEngineApp() {
                                         }
                                     }
                                     Text("Location: ${game.location}", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                    Button(onClick = { /* Execution support will be added with the Wine/Box64 engine. */ }, enabled = false) {
-                                        androidx.compose.material3.Icon(Icons.Filled.PlayArrow, contentDescription = null)
-                                        Text("  Play (engine coming soon)")
+                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        Button(onClick = { profileGame = game }) { Text("Game profile") }
+                                        Button(onClick = { /* Runtime execution stays disabled until an integrated engine is verified. */ }, enabled = false) {
+                                            androidx.compose.material3.Icon(Icons.Filled.PlayArrow, contentDescription = null)
+                                            Text("  Play (runtime not installed)")
+                                        }
                                     }
                                 }
                             }
@@ -295,6 +299,9 @@ private fun UqbaGameEngineApp() {
                 }
             }
         }
+    }
+    profileGame?.let { game ->
+        GameProfileDialog(gameTitle = game.title, executableName = game.executableName, preferences = preferences, onDismiss = { profileGame = null })
     }
 }
 
