@@ -42,6 +42,14 @@ val fetchWinlatorEngine = tasks.register("fetchWinlatorEngine") {
                         }
                     }
                 }
+                val licenseEntry = zip.entries().asSequence().firstOrNull {
+                    it.name.endsWith("/LICENSE") && it.name.contains("winlator-app-")
+                } ?: throw GradleException("Pinned Winlator source archive has no LGPL licence file.")
+                val notices = File(mainDir, "assets/third-party")
+                notices.mkdirs()
+                zip.getInputStream(licenseEntry).use { input ->
+                    File(notices, "WINLATOR-LICENSE.txt").outputStream().use { output -> input.copyTo(output) }
+                }
             }
             // MIDI's optional native dependency requires an additional OpenMP package.
             // Keep the initial ARM64 runtime focused on the X server/render/input path.
