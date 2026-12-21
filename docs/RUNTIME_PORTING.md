@@ -1,6 +1,6 @@
 # UQBA Runtime Integration Engineering Record
 
-Status: runtime research and integration plan. This document does not claim that a Windows runtime is included or that Windows applications launch.
+Status: runtime research and integration plan; v0.11 adds a bounded Android process supervisor, but no Wine/Box64 runtime is bundled or launched. This document does not claim that a Windows runtime is included or that Windows applications launch.
 
 ## Target architecture
 
@@ -19,6 +19,14 @@ A viable ARM64 Android stack requires:
 Box64's Android build is not a general x86_64 Linux/glibc emulator. Its Android configuration expects a Wine build targeting the Android environment. A stock Linux Wine distribution will not become compatible merely by placing it beside Android Box64. See https://github.com/ptitSeb/box64/issues/2018.
 
 Do not download an arbitrary Linux Wine tarball and label it an Android runtime. The selected Wine build must be sourced from a compatible Android build pipeline or built for Android with reproducible toolchains.
+
+### Android Box64 integration risks
+
+The upstream Box64 maintainer explicitly distinguishes its Android build from a general x86_64 Linux emulator: it emulates an x86_64 Android userspace, so the Wine build must target Android rather than ordinary Linux/glibc. See https://github.com/ptitSeb/box64/issues/2018.
+
+There is also a documented Android Box64 dependency edge around `libandroid-spawn.so`: an upstream issue reports that the Android Box64 build did not wrap this library and discusses supplying its x86_64 counterpart or statically linking it into Wine. This must be resolved and recorded in the exact pinned build recipe; copying an arbitrary library into a bundle is not an acceptable fix. See https://github.com/ptitSeb/box64/issues/2492.
+
+The WineBox64 Winlator fork describes Vortek as an experimental driver for devices incompatible with Turnip, but its published minimum requirements still list Adreno 610 or higher. That is not evidence of a validated Mali-G57 path. UQBA will not import the fork's binaries or claim Mali support without reviewing source, licences, ABI/dependency requirements and target-device rendering tests. See https://github.com/winebox64/winlator.
 
 ## Mali-G57 graphics path
 
