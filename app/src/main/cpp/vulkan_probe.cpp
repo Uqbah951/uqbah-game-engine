@@ -28,9 +28,9 @@ std::string probe() {
     VkApplicationInfo appInfo{};
     appInfo.sType = VK_STRUCTURE_TYPE_APPLICATION_INFO;
     appInfo.pApplicationName = "UQBA Game Engine diagnostics";
-    appInfo.applicationVersion = VK_MAKE_VERSION(0, 7, 0);
+    appInfo.applicationVersion = VK_MAKE_VERSION(0, 10, 0);
     appInfo.pEngineName = "UQBA";
-    appInfo.engineVersion = VK_MAKE_VERSION(0, 7, 0);
+    appInfo.engineVersion = VK_MAKE_VERSION(0, 10, 0);
     appInfo.apiVersion = VK_API_VERSION_1_0;
 
     VkInstanceCreateInfo createInfo{};
@@ -110,16 +110,56 @@ std::string probe() {
         }
         bool graphics = false;
         bool compute = false;
-        for (const auto& queue : queues) {
+        uint32_t graphicsFamily = UINT32_MAX;
+        for (uint32_t family = 0; family < queueCount; ++family) {
+            const auto& queue = queues[family];
             if (queue.queueCount == 0) continue;
-            graphics = graphics || (queue.queueFlags & VK_QUEUE_GRAPHICS_BIT) != 0;
+            if ((queue.queueFlags & VK_QUEUE_GRAPHICS_BIT) != 0) {
+                graphics = true;
+                if (graphicsFamily == UINT32_MAX) graphicsFamily = family;
+            }
             compute = compute || (queue.queueFlags & VK_QUEUE_COMPUTE_BIT) != 0;
         }
-        out << "  Graphics queue: " << (graphics ? "available" : "not found") << "\n";
-        out << "  Compute queue: " << (compute ? "available" : "not found") << "\n";
+        out << "  Graphics queue: " << (graphics ? "available" : "not found") << "\\n";
+        out << "  Compute queue: " << (compute ? "available" : "not found") << "\\n";
+
+        if (graphicsFamily != UINT32_MAX) {
+            const float priority = 1.0f;
+            VkDeviceQueueCreateInfo queueInfo{};
+            queueInfo.sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO;
+            queueInfo.queueFamilyIndex = graphicsFamily;
+            queueInfo.queueCount = 1;
+            queueInfo.pQueuePriorities = &priority;
+
+            VkDeviceCreateInfo deviceInfo{};
+            deviceInfo.sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO;
+            deviceInfo.queueCreateInfoCount = 1;
+            deviceInfo.pQueueCreateInfos = &queueInfo;
+
+            VkDevice logicalDevice = VK_NULL_HANDLE;
+            const VkResult deviceStatus = vkCreateDevice(
+                devices[i], &deviceInfo, nullptr, &logicalDevice);
+            if (deviceStatus == VK_SUCCESS) {
+                VkQueue graphicsQueue = VK_NULL_HANDLE;
+                vkGetDeviceQueue(logicalDevice, graphicsFamily, 0, &graphicsQueue);
+                const VkResult idleStatus = vkDeviceWaitIdle(logicalDevice);
+                out << "  Logical device creation: PASSED\\n";
+                out << "  Graphics queue retrieval: "
+                    << (graphicsQueue != VK_NULL_HANDLE ? "PASSED" : "FAILED") << "\\n";
+                out << "  Device idle check: "
+                    << (idleStatus == VK_SUCCESS ? "PASSED" : resultForVk("vkDeviceWaitIdle", idleStatus))
+                    << "\\n";
+                vkDestroyDevice(logicalDevice, nullptr);
+            } else {
+                out << "  Logical device creation: "
+                    << resultForVk("vkCreateDevice", deviceStatus) << "\\n";
+            }
+        } else {
+            out << "  Logical device creation: SKIPPED (no graphics queue)\\n";
+        }
     }
 
-    out << "Probe scope: instance/device enumeration only; no logical device, Android surface, swapchain, shader or game test was run.\n";
+    out << "Probe scope: instance, physical-device and logical-device/graphics-queue checks only; no Android surface, swapchain, rendered frame, shader or game test was run.\n";
     vkDestroyInstance(instance, nullptr);
     return out.str();
 }
