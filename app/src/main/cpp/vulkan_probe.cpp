@@ -28,9 +28,9 @@ std::string probe() {
     VkApplicationInfo appInfo{};
     appInfo.sType = VK_STRUCTURE_TYPE_APPLICATION_INFO;
     appInfo.pApplicationName = "UQBA Game Engine diagnostics";
-    appInfo.applicationVersion = VK_MAKE_VERSION(0, 10, 0);
+    appInfo.applicationVersion = VK_MAKE_VERSION(0, 11, 0);
     appInfo.pEngineName = "UQBA";
-    appInfo.engineVersion = VK_MAKE_VERSION(0, 10, 0);
+    appInfo.engineVersion = VK_MAKE_VERSION(0, 11, 0);
     appInfo.apiVersion = VK_API_VERSION_1_0;
 
     VkInstanceCreateInfo createInfo{};
