@@ -7,7 +7,7 @@ import com.winlator.container.AudioDrivers
 import com.winlator.container.Container
 import com.winlator.container.ContainerManager
 import com.winlator.container.GraphicsDrivers
-import com.winlator.XServerDisplayActivity
+
 import org.json.JSONObject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -48,7 +48,7 @@ internal object UqbaWinlatorEngine {
         container.saveData()
 
         withContext(Dispatchers.Main) {
-            val intent = Intent(activity, XServerDisplayActivity::class.java).apply {
+            val intent = Intent(activity, UqbaGameDisplayActivity::class.java).apply {
                 putExtra("container_id", container.id)
                 putExtra("exec_path", executable.absolutePath)
             }
