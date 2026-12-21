@@ -30,7 +30,7 @@ A promising candidate is JimVulkan's MIT-licensed PanVK port for stock Android: 
 
 v0.7.0 adds a native ARM64 probe that calls Android's Vulkan loader from the UQBA process. It attempts vkCreateInstance, enumerates physical devices, reports device/API/driver details, checks device extension availability including VK_KHR_swapchain, and checks graphics/compute queue families.
 
-This is stronger than checking FEATURE_VULKAN_HARDWARE_LEVEL, but it is not a renderer test. It does not create a logical device, Android surface or swapchain, import memory, compile shaders, or test device-loss recovery. It also does not load PanVK. The user must install the new APK on the target Tecno phone and share the updated report before we can state whether system Vulkan initializes on that device.
+This is stronger than checking FEATURE_VULKAN_HARDWARE_LEVEL, but it is not a renderer test. It does not create a logical device, Android surface or swapchain, import memory, compile shaders, or test device-loss recovery. It also does not load PanVK. The device owner tested v0.7.0 on the target Tecno LI6. Vulkan instance creation and Mali-G57 physical-device enumeration passed; Vulkan 1.1.177, 69 device extensions, VK_KHR_swapchain, graphics queue and compute queue were reported. This still does not establish surface/swapchain rendering or game compatibility. See [TARGET_DEVICE_VALIDATION.md](TARGET_DEVICE_VALIDATION.md).
 
 ### Required PanVK validation before integration
 
@@ -79,4 +79,4 @@ Do not bundle Wine, Box64, Mesa, DXVK or VKD3D binaries until their provenance, 
 
 ## Current verified project state
 
-The UQBA Android app provides the library scanner, search, saved per-game preferences, OpenGL diagnostics, native Vulkan instance/device enumeration, and crash-report export. The v0.7.0 APK must pass CI and the probe must be run on the target phone before device-level Vulkan support can be confirmed. The app still does not bundle or install Wine/Box64, does not load PanVK, and does not execute Windows programs.
+The UQBA Android app provides the library scanner, search, saved per-game preferences, OpenGL diagnostics, native Vulkan instance/device enumeration, and crash-report export. The v0.7.0 native Vulkan probe has passed on the target Tecno LI6 at instance/device-enumeration level. No logical device, surface, swapchain or Windows app execution has yet been tested. The app still does not bundle or install Wine/Box64, does not load PanVK, and does not execute Windows programs.
