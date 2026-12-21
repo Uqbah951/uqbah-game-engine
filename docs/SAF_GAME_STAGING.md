@@ -19,4 +19,4 @@ The staged path is private to UQBA under \`files/staged-games/\`. It is not a pu
 - Some document providers report unknown file lengths. In that case the running copy is still capped, but the initial free-space estimate cannot be exact.
 - Copying a large game can take time and consumes internal storage. Keep the original game folder until a later runtime launch has been tested.
 - The stager does not change the source game files.
-- Staging is not execution. The Play button remains disabled until the Android Wine/Box64 rootfs, X server display, audio and input backends are integrated and verified.
+- Staging is not itself execution. The Play action now stages files and passes the private executable path to the integrated Wine/Box64 container and UQBA display host. Actual game execution and graphics/audio/input behavior remain unverified on the target phone.
