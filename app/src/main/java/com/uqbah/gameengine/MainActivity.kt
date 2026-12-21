@@ -87,7 +87,8 @@ class MainActivity : ComponentActivity() {
 private data class DetectedGame(
     val title: String,
     val executableName: String,
-    val location: String
+    val location: String,
+    val documentUri: Uri
 )
 
 @Composable
@@ -109,6 +110,8 @@ private fun UqbaGameEngineApp() {
     var profileGame by remember { mutableStateOf<DetectedGame?>(null) }
     var runtimeStatus by remember { mutableStateOf(RuntimePackageManager.installed(context)?.let { "Installed bundle: ${it.id} ${it.version}. Execution backend is not connected." } ?: "No compatible runtime bundle installed.") }
     var runtimeBusy by remember { mutableStateOf(false) }
+    var stagingGame by remember { mutableStateOf(false) }
+    var stagingStatus by remember { mutableStateOf("Game files remain in their selected storage until prepared for the runtime.") }
     val visibleGames = games.filter { game ->
         (showUtilities || !game.executableName.lowercase().let { it in setOf("7z.exe", "wget.exe", "unins000.exe", "setup.exe", "crashreport.exe", "playgtav.exe") }) &&
             (game.title.contains(searchQuery, true) || game.executableName.contains(searchQuery, true))
@@ -293,17 +296,38 @@ private fun UqbaGameEngineApp() {
                                     Text("Location: ${game.location}", color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                         Button(onClick = { profileGame = game }) { Text("Game profile") }
-                                        Button(onClick = { /* Runtime execution stays disabled until an integrated engine is verified. */ }, enabled = false) {
+                                        Button(
+                                            onClick = {
+                                                val tree = selectedUri
+                                                if (tree != null) scope.launch {
+                                                    stagingGame = true
+                                                    stagingStatus = "Preparing ${game.title} files in private storage…"
+                                                    try {
+                                                        val result = withContext(Dispatchers.IO) {
+                                                            SafGameStager.stageExecutable(context, tree, game.documentUri)
+                                                        }
+                                                        stagingStatus = "Prepared ${result.executable.name} (${result.copiedBytes / (1024L * 1024L)} MiB). This is file staging, not a game launch."
+                                                    } catch (error: Exception) {
+                                                        stagingStatus = "Game preparation failed: " + (error.message ?: error.javaClass.simpleName)
+                                                    } finally {
+                                                        stagingGame = false
+                                                    }
+                                                }
+                                            },
+                                            enabled = !stagingGame && selectedUri != null
+                                        ) { Text(if (stagingGame) "Preparing…" else "Prepare game files") }
+                                        Button(onClick = { /* Play remains disabled until the Android Wine/display/input backend is verified. */ }, enabled = false) {
                                             androidx.compose.material3.Icon(Icons.Filled.PlayArrow, contentDescription = null)
                                             Text("  Play (runtime not installed)")
                                         }
                                     }
+                                    Text(stagingStatus, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                                 }
                             }
                         }
                         item {
                             Text(
-                                "Detection only: this build identifies Windows .exe files. It does not run them yet.",
+                                "Detection and private file staging are available. Windows execution remains disabled until the Android Wine/display/input backend is integrated and tested.",
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 style = MaterialTheme.typography.bodySmall
                             )
@@ -380,7 +404,8 @@ private fun scanForGames(context: Context, treeUri: Uri): List<DetectedGame> {
                             DetectedGame(
                                 title = title,
                                 executableName = filename,
-                                location = "$parentName/$filename"
+                                location = "$parentName/$filename",
+                                documentUri = child.uri
                             )
                         )
                     }
