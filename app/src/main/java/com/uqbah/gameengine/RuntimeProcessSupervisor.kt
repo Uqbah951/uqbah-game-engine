@@ -27,16 +27,16 @@ internal object RuntimeProcessSupervisor {
 
     class Session internal constructor(private val process: Process) : AutoCloseable {
         private val finished = AtomicBoolean(false)
-        private val stdoutLog = BoundedLog(MAX_LOG_CHARS)
+        private val stdoutLog = BoundedLog(RuntimeProcessSupervisor.MAX_LOG_CHARS)
         private val stderrLog = BoundedLog(MAX_LOG_CHARS)
-        private val stdoutThread = drain(process.inputStream, stdoutLog, "uqba-runtime-stdout")
-        private val stderrThread = drain(process.errorStream, stderrLog, "uqba-runtime-stderr")
+        private val stdoutThread = RuntimeProcessSupervisor.drain(process.inputStream, stdoutLog, "uqba-runtime-stdout")
+        private val stderrThread = RuntimeProcessSupervisor.drain(process.errorStream, stderrLog, "uqba-runtime-stderr")
 
         fun isAlive(): Boolean = process.isAlive
 
         /** Waits for completion; forcibly terminates a process that exceeds the supplied limit. */
         fun await(timeoutMs: Long): Result {
-            require(timeoutMs in MIN_TIMEOUT_MS..MAX_TIMEOUT_MS) {
+            require(timeoutMs in RuntimeProcessSupervisor.MIN_TIMEOUT_MS..RuntimeProcessSupervisor.MAX_TIMEOUT_MS) {
                 "Runtime timeout must be between 1 second and 30 minutes."
             }
             val completed = process.waitFor(timeoutMs, TimeUnit.MILLISECONDS)
