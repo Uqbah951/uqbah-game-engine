@@ -32,7 +32,7 @@
 
         <!-- Upstream LGPL runtime display and control editors; UQBA retains the launcher UI. -->
         <activity
-            android:name="com.winlator.XServerDisplayActivity"
+            android:name="com.uqbah.gameengine.UqbaGameDisplayActivity"
             android:exported="false"
             android:theme="@style/AppThemeFullscreenDark"
             android:supportsPictureInPicture="true"
