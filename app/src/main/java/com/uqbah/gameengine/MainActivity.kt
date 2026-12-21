@@ -3,6 +3,7 @@ package com.uqbah.gameengine
 import android.content.Context
 import android.net.Uri
 import android.os.Bundle
+import android.os.Build
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
@@ -35,6 +36,8 @@ import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
@@ -81,6 +84,12 @@ private fun UqbaGameEngineApp() {
     var status by remember { mutableStateOf("Choose the folder containing your game files.") }
     var scanning by remember { mutableStateOf(false) }
     var selectedTab by remember { mutableStateOf(0) }
+    var searchQuery by remember { mutableStateOf("") }
+    var showUtilities by remember { mutableStateOf(false) }
+    val visibleGames = games.filter { game ->
+        (showUtilities || !game.executableName.lowercase().let { it in setOf("7z.exe", "wget.exe", "unins000.exe", "setup.exe", "crashreport.exe", "playgtav.exe") }) &&
+            (game.title.contains(searchQuery, true) || game.executableName.contains(searchQuery, true))
+    }
 
     fun scanFolder(uri: Uri) {
         scanning = true
@@ -205,7 +214,18 @@ private fun UqbaGameEngineApp() {
                             }
                         }
                         item {
-                            Text("Game library", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
+                            Text("Game library  •  ${visibleGames.size}", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
+                            OutlinedTextField(
+                                value = searchQuery,
+                                onValueChange = { searchQuery = it },
+                                modifier = Modifier.fillMaxWidth(),
+                                label = { Text("Search games") },
+                                singleLine = true
+                            )
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Checkbox(checked = showUtilities, onCheckedChange = { showUtilities = it })
+                                Text("Show installers and utility executables")
+                            }
                         }
                         if (games.isEmpty() && !scanning) {
                             item {
@@ -220,7 +240,7 @@ private fun UqbaGameEngineApp() {
                                 }
                             }
                         }
-                        items(games) { game ->
+                        items(visibleGames) { game ->
                             Card(Modifier.fillMaxWidth()) {
                                 Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -258,9 +278,19 @@ private fun UqbaGameEngineApp() {
                         verticalArrangement = Arrangement.spacedBy(14.dp)
                     ) {
                         Text("Settings", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-                        Text("UQBA Game Engine 0.2.0")
-                        Text("Game scanning is enabled. Windows game execution requires a compatible Wine, Box64 and graphics integration, which is not included yet.")
-                        Text("Device: Android")
+                        Text("UQBA Game Engine 0.3.0", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                        Text("DEVICE DIAGNOSTICS", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                        Text("Manufacturer: ${Build.MANUFACTURER}")
+                        Text("Model: ${Build.MODEL}")
+                        Text("Android: ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})")
+                        Text("Supported ABI: ${Build.SUPPORTED_ABIS.joinToString()}")
+                        Text("GPU: Android graphics driver (Mali / Adreno details require runtime GPU probing)")
+                        Text("LIBRARY", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                        Text("Detected executables: ${games.size}")
+                        Text("Selected folder: $selectedFolderName")
+                        Text("RUNTIME STATUS", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                        Text("Not installed in UQBA. Wine, Box64 and a compatible graphics stack are not bundled yet.")
+                        Text("UQBA can scan and manage game files, but cannot execute Windows programs until a compatible runtime is integrated and tested.")
                     }
                 }
             }
