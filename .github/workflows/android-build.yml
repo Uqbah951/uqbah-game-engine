@@ -3,6 +3,8 @@ name: Build Android APK
 on:
   push:
     branches: [ "main", "development/v0.3-launcher", "development/v0.4-game-profiles", "development/v0.5-diagnostics" ]
+  pull_request:
+    branches: [ "main" ]
   workflow_dispatch:
 
 permissions:
