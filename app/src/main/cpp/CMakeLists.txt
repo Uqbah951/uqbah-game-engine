@@ -16,6 +16,8 @@ endif()
 add_subdirectory("${UQBA_WINLATOR_CPP_DIR}" "${CMAKE_BINARY_DIR}/winlator-engine")
 
 # CMake de-duplicates repeated -include flags; use one compatibility header.
-if(TARGET winlator)
-    target_compile_options(winlator PRIVATE "SHELL:-include ${CMAKE_CURRENT_LIST_DIR}/winlator_compat.h")
-endif()
+foreach(target_name winlator gladiorenderer)
+    if(TARGET ${target_name})
+        target_compile_options(${target_name} PRIVATE "SHELL:-include ${CMAKE_CURRENT_LIST_DIR}/winlator_compat.h")
+    endif()
+endforeach()
