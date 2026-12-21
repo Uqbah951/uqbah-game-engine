@@ -10,6 +10,7 @@ This build provides:
 - Per-game saved preferences.
 - Device diagnostics and native ARM64 Vulkan instance, physical-device, logical-device and graphics-queue probing.
 - A bounded Android process supervisor for verified runtime-package entrypoints, with separate stdout/stderr capture, timeout and termination handling.
+- Pinned Android Wine/Box64 engine source and native X-server/rendering integration, private rootfs installer, container creation and UQBA-owned game-display Activity.
 - Secure runtime ZIP staging with manifest and SHA-256 validation.
 - Android input-event transport for keyboard, gamepad axes, mouse/stylus and touch-control adapters.
 - Android low-latency PCM audio output sink (48 kHz, stereo, signed 16-bit).
@@ -42,4 +43,4 @@ Package: `com.uqbah.gameengine`
 
 ## Licences
 
-UQBA's Android code is original. Future Wine, Box64, Mesa, DXVK and VKD3D integration must retain upstream licence notices, source and attribution obligations. No third-party Windows runtime binaries are bundled in v0.15.0.
+UQBA's Android code is original. Future Wine, Box64, Mesa, DXVK and VKD3D integration must retain upstream licence notices, source and attribution obligations. Runtime assets are fetched from the pinned LGPL-2.1 upstream source revision during the Android build; retain all third-party notices and source references.
