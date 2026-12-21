@@ -1,151 +1,313 @@
 package com.uqbah.gameengine
 
-import android.content.Intent
+import android.content.Context
 import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Folder
-import androidx.compose.material.icons.filled.Gamepad
+import androidx.compose.material.icons.filled.FolderOpen
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.filled.SportsEsports
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.documentfile.provider.DocumentFile
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class MainActivity : ComponentActivity() {
-    private var selectedFolder by mutableStateOf<Uri?>(null)
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContent { UqbaGameEngineApp() }
+    }
+}
 
-    private val folderPicker = registerForActivityResult(
-        ActivityResultContracts.OpenDocumentTree()
-    ) { uri ->
-        if (uri != null) {
-            contentResolver.takePersistableUriPermission(
-                uri,
-                Intent.FLAG_GRANT_READ_URI_PERMISSION or
-                    Intent.FLAG_GRANT_WRITE_URI_PERMISSION
-            )
-            selectedFolder = uri
+private data class DetectedGame(
+    val title: String,
+    val executableName: String,
+    val location: String
+)
+
+@Composable
+private fun UqbaGameEngineApp() {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val preferences = remember {
+        context.getSharedPreferences("uqba_game_engine", Context.MODE_PRIVATE)
+    }
+
+    var selectedUri by remember { mutableStateOf<Uri?>(null) }
+    var selectedFolderName by remember { mutableStateOf("No folder selected") }
+    var games by remember { mutableStateOf<List<DetectedGame>>(emptyList()) }
+    var status by remember { mutableStateOf("Choose the folder containing your game files.") }
+    var scanning by remember { mutableStateOf(false) }
+    var selectedTab by remember { mutableStateOf(0) }
+
+    fun scanFolder(uri: Uri) {
+        scanning = true
+        status = "Scanning folders for Windows game executables…"
+        scope.launch {
+            val result = withContext(Dispatchers.IO) {
+                scanForGames(context, uri)
+            }
+            games = result
+            scanning = false
+            status = when {
+                result.any { it.executableName.equals("GTA5.exe", true) } ->
+                    "Grand Theft Auto V detected successfully."
+                result.isNotEmpty() ->
+                    "${result.size} Windows executable(s) found. GTA5.exe was not found."
+                else ->
+                    "No .exe files found. Select the folder that contains GTA5.exe."
+            }
         }
     }
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        setContent {
-            MaterialTheme(colorScheme = darkColorScheme()) {
-                EngineHome(
-                    folderUri = selectedFolder,
-                    onAddFolder = { folderPicker.launch(null) }
-                )
+    val folderPicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocumentTree()
+    ) { uri ->
+        if (uri != null) {
+            try {
+                val flags = android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or
+                    android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                context.contentResolver.takePersistableUriPermission(uri, flags)
+            } catch (_: SecurityException) {
+                // Read access may still be available for this session.
+            }
+            selectedUri = uri
+            preferences.edit().putString("game_folder_uri", uri.toString()).apply()
+            selectedFolderName = DocumentFile.fromTreeUri(context, uri)?.name ?: "Selected folder"
+            games = emptyList()
+            scanFolder(uri)
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        val saved = preferences.getString("game_folder_uri", null)
+        if (saved != null) {
+            val uri = Uri.parse(saved)
+            selectedUri = uri
+            selectedFolderName = DocumentFile.fromTreeUri(context, uri)?.name ?: "Saved folder"
+            scanFolder(uri)
+        }
+    }
+
+    MaterialTheme(colorScheme = darkColorScheme()) {
+        Scaffold(
+            bottomBar = {
+                NavigationBar {
+                    NavigationBarItem(
+                        selected = selectedTab == 0,
+                        onClick = { selectedTab = 0 },
+                        icon = { androidx.compose.material3.Icon(Icons.Filled.SportsEsports, contentDescription = null) },
+                        label = { Text("Library") }
+                    )
+                    NavigationBarItem(
+                        selected = selectedTab == 1,
+                        onClick = { selectedTab = 1 },
+                        icon = { androidx.compose.material3.Icon(Icons.Filled.Settings, contentDescription = null) },
+                        label = { Text("Settings") }
+                    )
+                }
+            }
+        ) { padding ->
+            Surface(
+                modifier = Modifier.fillMaxSize().padding(padding),
+                color = MaterialTheme.colorScheme.background
+            ) {
+                if (selectedTab == 0) {
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize().padding(horizontal = 20.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        item {
+                            Spacer(Modifier.height(20.dp))
+                            Text(
+                                "UQBA GAME ENGINE",
+                                style = MaterialTheme.typography.headlineMedium,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                "Windows game launcher • Early development",
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        item {
+                            Card(
+                                modifier = Modifier.fillMaxWidth(),
+                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                            ) {
+                                Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                    androidx.compose.material3.Icon(Icons.Filled.FolderOpen, contentDescription = null)
+                                    Text("Game folder", style = MaterialTheme.typography.titleLarge)
+                                    Text("Selected: $selectedFolderName")
+                                    Button(
+                                        onClick = { folderPicker.launch(null) },
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        androidx.compose.material3.Icon(Icons.Filled.FolderOpen, contentDescription = null)
+                                        Text("  Choose game folder")
+                                    }
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Button(
+                                            onClick = { selectedUri?.let { scanFolder(it) } },
+                                            enabled = selectedUri != null && !scanning
+                                        ) {
+                                            androidx.compose.material3.Icon(Icons.Filled.Refresh, contentDescription = null)
+                                            Text("  Rescan")
+                                        }
+                                        if (scanning) {
+                                            Spacer(Modifier.size(12.dp))
+                                            CircularProgressIndicator(modifier = Modifier.size(22.dp), strokeWidth = 2.dp)
+                                        }
+                                    }
+                                    Text(status, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                            }
+                        }
+                        item {
+                            Text("Game library", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
+                        }
+                        if (games.isEmpty() && !scanning) {
+                            item {
+                                Card(Modifier.fillMaxWidth()) {
+                                    Column(Modifier.padding(18.dp)) {
+                                        Text("No games detected yet")
+                                        Text(
+                                            "Choose the folder containing GTA5.exe. The scanner searches inside subfolders too.",
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                        items(games) { game ->
+                            Card(Modifier.fillMaxWidth()) {
+                                Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        androidx.compose.material3.Icon(
+                                            Icons.Filled.SportsEsports,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(30.dp)
+                                        )
+                                        Spacer(Modifier.size(12.dp))
+                                        Column(Modifier.weight(1f)) {
+                                            Text(game.title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                                            Text(game.executableName, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        }
+                                    }
+                                    Text("Location: ${game.location}", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Button(onClick = { /* Execution support will be added with the Wine/Box64 engine. */ }, enabled = false) {
+                                        androidx.compose.material3.Icon(Icons.Filled.PlayArrow, contentDescription = null)
+                                        Text("  Play (engine coming soon)")
+                                    }
+                                }
+                            }
+                        }
+                        item {
+                            Text(
+                                "Detection only: this build identifies Windows .exe files. It does not run them yet.",
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                            Spacer(Modifier.height(16.dp))
+                        }
+                    }
+                } else {
+                    Column(
+                        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
+                        verticalArrangement = Arrangement.spacedBy(14.dp)
+                    ) {
+                        Text("Settings", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                        Text("UQBA Game Engine 0.2.0")
+                        Text("Game scanning is enabled. Windows game execution requires a compatible Wine, Box64 and graphics integration, which is not included yet.")
+                        Text("Device: Android")
+                    }
+                }
             }
         }
     }
 }
 
-@Composable
-private fun EngineHome(folderUri: Uri?, onAddFolder: () -> Unit) {
-    var selectedTab by remember { mutableStateOf("Library") }
+private fun scanForGames(context: Context, treeUri: Uri): List<DetectedGame> {
+    val root = DocumentFile.fromTreeUri(context, treeUri) ?: return emptyList()
+    val pending = ArrayDeque<DocumentFile>()
+    pending.add(root)
+    val found = mutableListOf<DetectedGame>()
+    var visited = 0
+    val maxEntries = 15000
 
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
-        bottomBar = {
-            NavigationBar {
-                NavigationBarItem(
-                    selected = selectedTab == "Library",
-                    onClick = { selectedTab = "Library" },
-                    icon = { Icon(Icons.Default.Gamepad, null) },
-                    label = { Text("Library") }
-                )
-                NavigationBarItem(
-                    selected = selectedTab == "Settings",
-                    onClick = { selectedTab = "Settings" },
-                    icon = { Icon(Icons.Default.Settings, null) },
-                    label = { Text("Settings") }
-                )
-            }
-        }
-    ) { padding ->
-        LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(20.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            item {
-                Text("UQBA GAME ENGINE", style = MaterialTheme.typography.headlineSmall)
-                Text(
-                    "Windows game launcher • Early development",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
+    while (pending.isNotEmpty() && visited < maxEntries && found.size < 40) {
+        val current = pending.removeLast()
+        visited++
 
-            if (selectedTab == "Library") {
-                item {
-                    Card(shape = RoundedCornerShape(20.dp)) {
-                        Column(
-                            Modifier.fillMaxWidth().padding(18.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            Icon(Icons.Default.Folder, contentDescription = null)
-                            Text("Add a PC game folder", style = MaterialTheme.typography.titleLarge)
-                            Text(
-                                "Choose the folder containing your game's files. " +
-                                    "This first build only saves folder access; it does not run Windows games yet.",
-                                style = MaterialTheme.typography.bodyMedium
-                            )
-                            Button(onClick = onAddFolder, modifier = Modifier.fillMaxWidth()) {
-                                Icon(Icons.Default.Add, contentDescription = null)
-                                Spacer(Modifier.width(8.dp))
-                                Text("Choose game folder")
-                            }
-                            if (folderUri != null) {
-                                Text("Folder selected:", style = MaterialTheme.typography.labelLarge)
-                                Text(
-                                    folderUri.toString(),
-                                    style = MaterialTheme.typography.bodySmall
-                                )
-                            }
+        if (current.isDirectory) {
+            val children = try {
+                current.listFiles()
+            } catch (_: Exception) {
+                emptyArray()
+            }
+            for (child in children) {
+                if (child.isDirectory) {
+                    pending.add(child)
+                } else {
+                    val filename = child.name ?: continue
+                    if (filename.endsWith(".exe", ignoreCase = true)) {
+                        val title = when {
+                            filename.equals("GTA5.exe", ignoreCase = true) -> "Grand Theft Auto V"
+                            else -> filename.substringBeforeLast(".")
                         }
-                    }
-                }
-                item {
-                    Card(shape = RoundedCornerShape(20.dp)) {
-                        Column(Modifier.fillMaxWidth().padding(18.dp)) {
-                            Text("Game library", style = MaterialTheme.typography.titleLarge)
-                            Spacer(Modifier.height(8.dp))
-                            Text(
-                                if (folderUri == null) "No game folders added yet."
-                                else "A folder has been selected. Game scanning and launch support are coming in a later engine milestone.",
-                                style = MaterialTheme.typography.bodyMedium
+                        val parentName = current.name ?: "Selected folder"
+                        found.add(
+                            DetectedGame(
+                                title = title,
+                                executableName = filename,
+                                location = "$parentName/$filename"
                             )
-                        }
-                    }
-                }
-            } else {
-                item {
-                    Card(shape = RoundedCornerShape(20.dp)) {
-                        Column(Modifier.fillMaxWidth().padding(18.dp)) {
-                            Text("Engine settings", style = MaterialTheme.typography.titleLarge)
-                            Spacer(Modifier.height(8.dp))
-                            Text("Runtime: Not integrated")
-                            Text("CPU translation: Not integrated")
-                            Text("Graphics translation: Not integrated")
-                            Spacer(Modifier.height(8.dp))
-                            Text(
-                                "We will add compatible Wine, Box64 and graphics components after validating their licences, Android support and Mali GPU compatibility.",
-                                style = MaterialTheme.typography.bodyMedium
-                            )
-                        }
+                        )
                     }
                 }
             }
         }
     }
+    return found.distinctBy { it.executableName.lowercase() }
 }
