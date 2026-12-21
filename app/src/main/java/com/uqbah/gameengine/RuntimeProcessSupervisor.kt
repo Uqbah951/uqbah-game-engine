@@ -27,8 +27,8 @@ internal object RuntimeProcessSupervisor {
 
     class Session internal constructor(private val process: Process) : AutoCloseable {
         private val finished = AtomicBoolean(false)
-        private val stdoutLog = BoundedLog(RuntimeProcessSupervisor.MAX_LOG_CHARS)
-        private val stderrLog = BoundedLog(RuntimeProcessSupervisor.MAX_LOG_CHARS)
+        private val stdoutLog = RuntimeProcessSupervisor.BoundedLog(RuntimeProcessSupervisor.MAX_LOG_CHARS)
+        private val stderrLog = RuntimeProcessSupervisor.BoundedLog(RuntimeProcessSupervisor.MAX_LOG_CHARS)
         private val stdoutThread = drain(process.inputStream, stdoutLog, "uqba-runtime-stdout")
         private val stderrThread = drain(process.errorStream, stderrLog, "uqba-runtime-stderr")
 
