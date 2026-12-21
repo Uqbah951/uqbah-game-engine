@@ -42,9 +42,8 @@ internal object UqbaRootFsInstaller {
 
             val config = File(staging, "etc/config.box64rc")
             config.parentFile?.mkdirs()
-            require(FileUtils.copy(context, "box64/default.box64rc", config)) {
-                "Could not install the default Box64 configuration."
-            }
+            FileUtils.copy(context, "box64/default.box64rc", config)
+            require(config.isFile) { "Could not install the default Box64 configuration." }
             File(staging, "home").mkdirs()
             File(staging, "tmp").mkdirs()
             File(staging, "home/xuser").mkdirs()
