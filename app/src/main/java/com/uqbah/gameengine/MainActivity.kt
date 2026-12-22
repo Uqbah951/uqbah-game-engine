@@ -295,8 +295,8 @@ private fun UqbaGameEngineApp() {
                                         }
                                     }
                                     Text("Location: ${game.location}", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        Button(onClick = { profileGame = game }) { Text("Game profile") }
+                                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        Button(onClick = { profileGame = game }, modifier = Modifier.fillMaxWidth()) { Text("Game profile") }
                                         Button(
                                             onClick = {
                                                 val tree = selectedUri
@@ -315,7 +315,8 @@ private fun UqbaGameEngineApp() {
                                                     }
                                                 }
                                             },
-                                            enabled = !stagingGame && selectedUri != null
+                                            enabled = !stagingGame && selectedUri != null,
+                                            modifier = Modifier.fillMaxWidth()
                                         ) { Text(if (stagingGame) "Preparing…" else "Prepare game files") }
                                         Button(
                                             onClick = {
@@ -338,7 +339,8 @@ private fun UqbaGameEngineApp() {
                                                     }
                                                 }
                                             },
-                                            enabled = !stagingGame && selectedUri != null
+                                            enabled = !stagingGame && selectedUri != null,
+                                            modifier = Modifier.fillMaxWidth()
                                         ) {
                                             androidx.compose.material3.Icon(Icons.Filled.PlayArrow, contentDescription = null)
                                             Text("  Launch with UQBA")
