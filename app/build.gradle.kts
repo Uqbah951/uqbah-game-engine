@@ -74,27 +74,43 @@ val fetchWinlatorEngine = tasks.register("fetchWinlatorEngine") {
             setupXEnvironment();
         });"""
             val guardedStartup = """        Executors.newSingleThreadExecutor().execute(() -> {
-            try {
-                if (!isGenerateWineprefix()) {
-                    setupWineSystemFiles();
-                    extractGraphicsDriverFiles();
-                    changeWineAudioDriver();
+            java.io.File uqbaLogFile = new File(getFilesDir(), "uqba-runtime-startup.log");
+            java.util.function.Consumer<String> uqbaStage = (stage) -> {
+                try (java.io.FileOutputStream output = new java.io.FileOutputStream(uqbaLogFile, true)) {
+                    String line = java.time.Instant.now().toString() + " | " + stage + "\n";
+                    output.write(line.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                    output.flush();
                 }
+                catch (Exception logError) {
+                    android.util.Log.e("UQBAStartup", "Could not write startup stage", logError);
+                }
+            };
+            try {
+                uqbaLogFile.delete();
+                uqbaStage.accept("STARTED: display startup worker");
+                if (!isGenerateWineprefix()) {
+                    uqbaStage.accept("BEGIN: setupWineSystemFiles");
+                    setupWineSystemFiles();
+                    uqbaStage.accept("DONE: setupWineSystemFiles");
+                    uqbaStage.accept("BEGIN: extractGraphicsDriverFiles");
+                    extractGraphicsDriverFiles();
+                    uqbaStage.accept("DONE: extractGraphicsDriverFiles");
+                    uqbaStage.accept("BEGIN: changeWineAudioDriver");
+                    changeWineAudioDriver();
+                    uqbaStage.accept("DONE: changeWineAudioDriver");
+                }
+                else {
+                    uqbaStage.accept("SKIP: Wine prefix generation mode");
+                }
+                uqbaStage.accept("BEGIN: setupXEnvironment");
                 setupXEnvironment();
+                uqbaStage.accept("DONE: setupXEnvironment");
+                uqbaStage.accept("WAITING: first guest X11 window to become renderable");
             }
             catch (Throwable error) {
                 String detail = android.util.Log.getStackTraceString(error);
+                uqbaStage.accept("FAILED: " + detail);
                 android.util.Log.e("UQBAStartup", "Wine/X server startup failed", error);
-                try {
-                    File logFile = new File(getFilesDir(), "uqba-runtime-startup.log");
-                    try (java.io.FileOutputStream output = new java.io.FileOutputStream(logFile, false)) {
-                        output.write(("UQBA runtime startup failure\\n" + detail)
-                            .getBytes(java.nio.charset.StandardCharsets.UTF_8));
-                    }
-                }
-                catch (Exception logError) {
-                    android.util.Log.e("UQBAStartup", "Could not persist startup failure", logError);
-                }
                 runOnUiThread(() -> {
                     preloaderDialog.closeOnUiThread();
                     new androidx.appcompat.app.AlertDialog.Builder(this)
