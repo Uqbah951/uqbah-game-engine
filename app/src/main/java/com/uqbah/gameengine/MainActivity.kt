@@ -1,5 +1,6 @@
 package com.uqbah.gameengine
 
+import android.app.Activity
 import android.content.Context
 import android.net.Uri
 import android.os.Bundle
@@ -87,7 +88,8 @@ class MainActivity : ComponentActivity() {
 private data class DetectedGame(
     val title: String,
     val executableName: String,
-    val location: String
+    val location: String,
+    val documentUri: Uri
 )
 
 @Composable
@@ -107,8 +109,10 @@ private fun UqbaGameEngineApp() {
     var searchQuery by remember { mutableStateOf("") }
     var showUtilities by remember { mutableStateOf(false) }
     var profileGame by remember { mutableStateOf<DetectedGame?>(null) }
-    var runtimeStatus by remember { mutableStateOf(RuntimePackageManager.installed(context)?.let { "Installed bundle: ${it.id} ${it.version}. Execution backend is not connected." } ?: "No compatible runtime bundle installed.") }
+    var runtimeStatus by remember { mutableStateOf("Built-in Android Wine 10.10 + Box64 0.4.4 source is included. Private rootfs installation runs on first game launch; device execution is not yet verified.") }
     var runtimeBusy by remember { mutableStateOf(false) }
+    var stagingGame by remember { mutableStateOf(false) }
+    var stagingStatus by remember { mutableStateOf("Game files remain in their selected storage until prepared for the runtime.") }
     val visibleGames = games.filter { game ->
         (showUtilities || !game.executableName.lowercase().let { it in setOf("7z.exe", "wget.exe", "unins000.exe", "setup.exe", "crashreport.exe", "playgtav.exe") }) &&
             (game.title.contains(searchQuery, true) || game.executableName.contains(searchQuery, true))
@@ -291,19 +295,64 @@ private fun UqbaGameEngineApp() {
                                         }
                                     }
                                     Text("Location: ${game.location}", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        Button(onClick = { profileGame = game }) { Text("Game profile") }
-                                        Button(onClick = { /* Runtime execution stays disabled until an integrated engine is verified. */ }, enabled = false) {
+                                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        Button(onClick = { profileGame = game }, modifier = Modifier.fillMaxWidth()) { Text("Game profile") }
+                                        Button(
+                                            onClick = {
+                                                val tree = selectedUri
+                                                if (tree != null) scope.launch {
+                                                    stagingGame = true
+                                                    stagingStatus = "Preparing ${game.title} files in private storage…"
+                                                    try {
+                                                        val result = withContext(Dispatchers.IO) {
+                                                            SafGameStager.stageExecutable(context, tree, game.documentUri)
+                                                        }
+                                                        stagingStatus = "Prepared ${result.executable.name} (${result.copiedBytes / (1024L * 1024L)} MiB). This is file staging, not a game launch."
+                                                    } catch (error: Exception) {
+                                                        stagingStatus = "Game preparation failed: " + (error.message ?: error.javaClass.simpleName)
+                                                    } finally {
+                                                        stagingGame = false
+                                                    }
+                                                }
+                                            },
+                                            enabled = !stagingGame && selectedUri != null,
+                                            modifier = Modifier.fillMaxWidth()
+                                        ) { Text(if (stagingGame) "Preparing…" else "Prepare game files") }
+                                        Button(
+                                            onClick = {
+                                                val tree = selectedUri
+                                                val activity = context as? Activity
+                                                if (tree != null && activity != null) scope.launch {
+                                                    stagingGame = true
+                                                    stagingStatus = "Preparing ${game.title} files…"
+                                                    try {
+                                                        val staged = withContext(Dispatchers.IO) {
+                                                            SafGameStager.stageExecutable(context, tree, game.documentUri)
+                                                        }
+                                                        stagingStatus = "Installing Android Wine + Box64 runtime on first launch…"
+                                                        UqbaWinlatorEngine.launch(activity, staged.executable, game.title)
+                                                        stagingStatus = "UQBA display opened. First Wine prefix setup may take several minutes."
+                                                    } catch (error: Exception) {
+                                                        stagingStatus = "Launch failed: " + (error.message ?: error.javaClass.simpleName)
+                                                    } finally {
+                                                        stagingGame = false
+                                                    }
+                                                }
+                                            },
+                                            enabled = !stagingGame && selectedUri != null,
+                                            modifier = Modifier.fillMaxWidth()
+                                        ) {
                                             androidx.compose.material3.Icon(Icons.Filled.PlayArrow, contentDescription = null)
-                                            Text("  Play (runtime not installed)")
+                                            Text("  Launch with UQBA")
                                         }
                                     }
+                                    Text(stagingStatus, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                                 }
                             }
                         }
                         item {
                             Text(
-                                "Detection only: this build identifies Windows .exe files. It does not run them yet.",
+                                "The Android Wine/Box64 launch path is now connected. Actual game execution, graphics, audio and controls still require verification on this device.",
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 style = MaterialTheme.typography.bodySmall
                             )
@@ -316,7 +365,7 @@ private fun UqbaGameEngineApp() {
                         verticalArrangement = Arrangement.spacedBy(14.dp)
                     ) {
                         Text("Settings", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-                        Text("UQBA Game Engine 0.11.0", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                        Text("UQBA Game Engine 0.15.0", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                         Text("DEVICE DIAGNOSTICS", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                         Text("Manufacturer: ${Build.MANUFACTURER}")
                         Text("Model: ${Build.MODEL}")
@@ -330,13 +379,14 @@ private fun UqbaGameEngineApp() {
                         Text("LIBRARY", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                         Text("Detected executables: ${games.size}")
                         Text("Selected folder: $selectedFolderName")
-                        Text("RUNTIME MANAGER", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                        Text("BUILT-IN ANDROID RUNTIME", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                         Text(runtimeStatus, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("UQBA fetches the pinned LGPL-2.1 Android engine source at build time. The first game launch extracts the Wine rootfs and Box64 0.4.4 into private storage, then opens the UQBA game display with upstream X-server, touch/gamepad and ALSA services.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("OPTIONAL RUNTIME PACKAGE IMPORT", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                         Button(onClick = { runtimePicker.launch(arrayOf("application/zip", "application/x-zip-compressed", "application/octet-stream")) }, enabled = !runtimeBusy, modifier = Modifier.fillMaxWidth()) {
-                            Text(if (runtimeBusy) "Validating package…" else "Import Android ARM64 runtime ZIP")
+                            Text(if (runtimeBusy) "Validating package…" else "Import optional UQBA runtime ZIP")
                         }
-                        Text("Only UQBA runtime bundles with a root uqba-runtime.json manifest, declared SHA-256 checksums, ARM64 ABI and licence/source metadata are accepted. No official compatible Wine + Box64 bundle is currently shipped.", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text("A validated package is not proof of execution: Windows launching remains disabled until UQBA's Android process, Wine prefix, display, audio and input backend is integrated and tested.")
+                        Text("Imported custom packages are currently stored separately and do not replace the built-in engine. First-launch installation and game compatibility still require testing on this device.", color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
@@ -380,7 +430,8 @@ private fun scanForGames(context: Context, treeUri: Uri): List<DetectedGame> {
                             DetectedGame(
                                 title = title,
                                 executableName = filename,
-                                location = "$parentName/$filename"
+                                location = "$parentName/$filename",
+                                documentUri = child.uri
                             )
                         )
                     }

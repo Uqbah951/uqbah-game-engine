@@ -10,6 +10,7 @@ import android.opengl.EGLSurface
 import android.opengl.GLES20
 import android.content.pm.PackageManager
 import android.os.Build
+import com.winlator.xenvironment.RootFS
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -17,6 +18,7 @@ import java.util.Locale
 
 internal object DeviceDiagnostics {
     private const val CRASH_FILE = "uqba-crash-latest.txt"
+    private const val RUNTIME_LOG_FILE = "uqba-runtime-startup.log"
 
     fun installCrashHandler(context: Context) {
         val previous = Thread.getDefaultUncaughtExceptionHandler()
@@ -42,10 +44,15 @@ internal object DeviceDiagnostics {
             context.packageManager.hasSystemFeature(PackageManager.FEATURE_VULKAN_HARDWARE_LEVEL)
         val vulkanProbe = VulkanDiagnostics.report()
         val crash = File(context.filesDir, CRASH_FILE)
+        val runtimeLog = File(context.filesDir, RUNTIME_LOG_FILE)
+        val rootfs = RootFS.find(context).rootDir
+        val runtimeInstalled = RootFS.find(context).isValid &&
+            File(rootfs, "usr/local/bin/box64").isFile &&
+            File(rootfs, "opt/wine/bin/wine").isFile
         return buildString {
             appendLine("UQBA GAME ENGINE — DEVICE REPORT")
             appendLine("Generated: ${timestamp()}")
-            appendLine("App version: 0.11.0")
+            appendLine("App version: 0.15.0")
             appendLine("Manufacturer: ${Build.MANUFACTURER}")
             appendLine("Model: ${Build.MODEL}")
             appendLine("Device: ${Build.DEVICE}")
@@ -59,7 +66,16 @@ internal object DeviceDiagnostics {
             appendLine(vulkanProbe)
             appendLine("Detected EXE files: $detectedCount")
             appendLine("Selected game folder: $folderName")
-            appendLine("Windows runtime: ${RuntimePackageManager.installed(context)?.let { "BUNDLE ${it.id} ${it.version} (not execution-tested)" } ?: "NOT INSTALLED IN UQBA"}")
+            appendLine("Windows runtime bundle: ${RuntimePackageManager.installed(context)?.let { "BUNDLE ${it.id} ${it.version} (not execution-tested)" } ?: "No optional imported bundle"}")
+            appendLine("Android Wine/Box64 rootfs: ${if (runtimeInstalled) "INSTALLED (execution not verified)" else "NOT INSTALLED OR INCOMPLETE"}")
+            appendLine("Rootfs directory exists: ${rootfs.isDirectory}")
+            appendLine("Box64 binary exists: ${File(rootfs, "usr/local/bin/box64").isFile}")
+            appendLine("Wine binary exists: ${File(rootfs, "opt/wine/bin/wine").isFile}")
+            appendLine("Runtime startup log available: ${runtimeLog.exists()}")
+            if (runtimeLog.exists()) {
+                appendLine("\n----- LAST RUNTIME STARTUP FAILURE -----")
+                appendLine(runCatching { runtimeLog.readText() }.getOrDefault("Unable to read runtime startup log"))
+            }
             appendLine("Crash report available: ${crash.exists()}")
             if (crash.exists()) {
                 appendLine("\n----- LAST CRASH -----")
