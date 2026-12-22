@@ -58,6 +58,59 @@ val fetchWinlatorEngine = tasks.register("fetchWinlatorEngine") {
                 nativeCmake.writeText(nativeCmake.readText().replace("add_subdirectory(midihandler)", ""))
             }
 
+            // Upstream starts its display stack on an ExecutorService. An exception in that
+            // worker is otherwise swallowed by the executor and leaves the fullscreen
+            // "Starting up…" preloader visible forever. Persist the complete failure and
+            // return control to UQBA instead of silently hanging.
+            val displayActivity = File(mainDir, "java/com/winlator/XServerDisplayActivity.java")
+            require(displayActivity.isFile) { "Pinned upstream XServerDisplayActivity.java is missing." }
+            val displaySource = displayActivity.readText()
+            val originalStartup = """        Executors.newSingleThreadExecutor().execute(() -> {
+            if (!isGenerateWineprefix()) {
+                setupWineSystemFiles();
+                extractGraphicsDriverFiles();
+                changeWineAudioDriver();
+            }
+            setupXEnvironment();
+        });"""
+            val guardedStartup = """        Executors.newSingleThreadExecutor().execute(() -> {
+            try {
+                if (!isGenerateWineprefix()) {
+                    setupWineSystemFiles();
+                    extractGraphicsDriverFiles();
+                    changeWineAudioDriver();
+                }
+                setupXEnvironment();
+            }
+            catch (Throwable error) {
+                String detail = android.util.Log.getStackTraceString(error);
+                android.util.Log.e("UQBAStartup", "Wine/X server startup failed", error);
+                try {
+                    File logFile = new File(getFilesDir(), "uqba-runtime-startup.log");
+                    try (java.io.FileOutputStream output = new java.io.FileOutputStream(logFile, false)) {
+                        output.write(("UQBA runtime startup failure\\n" + detail)
+                            .getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                    }
+                }
+                catch (Exception logError) {
+                    android.util.Log.e("UQBAStartup", "Could not persist startup failure", logError);
+                }
+                runOnUiThread(() -> {
+                    preloaderDialog.closeOnUiThread();
+                    new androidx.appcompat.app.AlertDialog.Builder(this)
+                        .setTitle("UQBA runtime startup failed")
+                        .setMessage(detail.length() > 5000 ? detail.substring(0, 5000) : detail)
+                        .setPositiveButton("Close", (dialog, which) -> finish())
+                        .setCancelable(false)
+                        .show();
+                });
+            }
+        });"""
+            require(displaySource.contains(originalStartup)) {
+                "Pinned upstream startup block changed; refusing to apply an unsafe diagnostic patch."
+            }
+            displayActivity.writeText(displaySource.replace(originalStartup, guardedStartup))
+
             val assetDir = File(mainDir, "assets")
             val requiredAssets = listOf(
                 "rootfs.tzst",
